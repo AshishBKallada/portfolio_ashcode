@@ -380,3 +380,39 @@ dt,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Cloth works gallery ---------- */
+
+.cwg-root {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --color-muted-foreground: var(--muted);
+  --cwg-display: var(--font-display);
+  --cwg-sans: var(--font-sans);
+}
+
+.cwg-root .cwg-title {
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  line-height: 0.88;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.cwg-intro-copy {
+  max-width: 36ch;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cwg-intro-copy .muted {
+  margin-top: 6px;
+  color: var(--muted);
+}
