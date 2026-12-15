@@ -1,6 +1,7 @@
 import Image from "next/image";
 import ClothWorksGallery, { type ClothWork } from "@/components/ui/cloth-works-gallery";
-import { links, projects, site } from "@/content/site";
+import { SiteNav } from "@/components/SiteNav";
+import { projects, site } from "@/content/site";
 
 const works: ClothWork[] = projects.map((p) => ({
   src: p.image,
@@ -13,8 +14,9 @@ export default function Home() {
     <main style={{ width: "100%" }}>
       <ClothWorksGallery
         works={works}
-        links={links.map((l) => ({ ...l, external: true }))}
-        cta={{ label: "Contact", href: `mailto:${site.email}` }}
+        links={[]}
+        cta={null}
+        headerEnd={<SiteNav />}
         brand={
           <span className="brand">
             <span className="avatar">

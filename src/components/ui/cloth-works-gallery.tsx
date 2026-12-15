@@ -17,8 +17,8 @@ import * as THREE from "three"
  *
  * Local changes from the 21st.dev original (@kedhareswer/cloth-works-gallery):
  * - `brand`, `heading` and `intro` slots, so the section can carry the site's
- *   own name, headline and intro. With `heading` set, the active project's
- *   title moves into the footer block.
+ *   own name, headline and intro. With `heading` set, the intro sits under it
+ *   and the active project's title moves into the footer block.
  * - Textures are cover-cropped to the poster shape instead of stretched.
  * - Fonts come from --cwg-display / --cwg-sans when set.
  */
@@ -40,11 +40,13 @@ export interface ClothWorksGalleryProps {
   links?: { label: string; href: string; active?: boolean; external?: boolean }[]
   /** The dark pill in the top-right corner, or null for none. */
   cta?: { label: string; href: string } | null
+  /** Replaces the CTA pill in the top-right corner. */
+  headerEnd?: React.ReactNode
   /** Shown before the pills in the top-left corner. */
   brand?: React.ReactNode
   /** Fixed big title. Without it the title follows the active project. */
   heading?: React.ReactNode
-  /** Bottom-left block, e.g. an intro and contact line. */
+  /** Intro under the heading, or the bottom-left block when there is no heading. */
   intro?: React.ReactNode
   /** Starts in the Index grid instead of the cloth row. */
   defaultView?: "gallery" | "index"
@@ -623,6 +625,8 @@ const CSS = [
   ".cwg-dark{background:var(--color-foreground);color:var(--color-background);border-color:var(--color-foreground)}",
   ".cwg-dark:hover{background:color-mix(in oklab,var(--color-foreground) 82%,var(--color-background))}",
   ".cwg-title{grid-row:2;grid-column:1;align-self:start;position:relative;z-index:2;margin:0;padding:clamp(20px,4.5cqw,56px) var(--cwg-gutter) 0;font-family:" + DISPLAY + ";font-weight:800;text-transform:uppercase;font-size:clamp(34px,4.6cqw,84px);line-height:.95;letter-spacing:-.01em;max-width:min(11ch,100%);box-sizing:content-box;transition:opacity .25s}",
+  ".cwg-heading{grid-row:2;grid-column:1;align-self:start;position:relative;z-index:2;transition:opacity .25s}",
+  ".cwg-lede{margin-top:clamp(12px,1.4cqw,20px);padding:0 var(--cwg-gutter)}",
   ".cwg-band{grid-row:3;grid-column:1;position:relative;z-index:1;min-height:0;touch-action:pan-y;cursor:grab;outline:none}",
   ".cwg-band[data-drag='true']{cursor:grabbing}",
   ".cwg-band:focus-visible{box-shadow:inset 0 0 0 2px var(--color-foreground)}",
@@ -642,7 +646,7 @@ const CSS = [
   ".cwg-toggle{grid-column:2;grid-row:1;height:32px;padding:0 18px;font:inherit;font-size:12px;font-weight:500;cursor:pointer}",
   ".cwg-root[data-view='index'] .cwg-tile{opacity:1;transform:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}",
   ".cwg-root[data-view='index'] .cwg-info{opacity:1;transition-delay:.16s}",
-  ".cwg-root[data-view='index'] .cwg-about,.cwg-root[data-view='index'] .cwg-title{opacity:0}",
+  ".cwg-root[data-view='index'] .cwg-about,.cwg-root[data-view='index'] .cwg-title,.cwg-root[data-view='index'] .cwg-heading{opacity:0}",
   ".cwg-root[data-view='index'] .cwg-band{visibility:hidden}",
   ".cwg-root[data-view='gallery'] .cwg-index{visibility:hidden;transition:visibility 0s .22s}",
   ".cwg-root[data-view='gallery'] .cwg-tile{transition-delay:0s !important}",
@@ -657,6 +661,7 @@ export default function ClothWorksGallery({
   links = DEFAULT_LINKS,
   cta = { label: "Resume", href: "#" },
   brand,
+  headerEnd,
   heading,
   intro,
   defaultView = "gallery",
@@ -840,7 +845,7 @@ export default function ClothWorksGallery({
       <header className="cwg-head">
         <div className="cwg-start">
           {brand}
-          <nav className="cwg-links" aria-label="Site">
+          {links.length ? <nav className="cwg-links" aria-label="Site">
             {links.map((l) => (
               <a
                 key={l.label}
@@ -852,17 +857,20 @@ export default function ClothWorksGallery({
                 {l.label}
               </a>
             ))}
-          </nav>
+          </nav> : null}
         </div>
-        {cta ? (
+        {headerEnd ?? (cta ? (
           <a className="cwg-pill cwg-dark" href={cta.href}>
             {cta.label}
           </a>
-        ) : null}
+        ) : null)}
       </header>
 
       {heading ? (
-        <h1 className="cwg-title">{heading}</h1>
+        <div className="cwg-heading">
+          <h1 className="cwg-title">{heading}</h1>
+          {intro ? <div className="cwg-lede">{intro}</div> : null}
+        </div>
       ) : (
         <h2 className="cwg-title" aria-live="polite">
           {work.title}
@@ -933,7 +941,7 @@ export default function ClothWorksGallery({
       </div>
 
       <footer className="cwg-foot">
-        {intro ? <div className="cwg-intro">{intro}</div> : null}
+        {intro && !heading ? <div className="cwg-intro">{intro}</div> : null}
         <div className="cwg-about" aria-live={heading ? "polite" : undefined}>
           {heading ? <p className="cwg-work">{work.title}</p> : null}
           {work.description ? <p className="cwg-desc">{work.description}</p> : null}

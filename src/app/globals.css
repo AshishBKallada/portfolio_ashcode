@@ -407,9 +407,13 @@ dt,
 }
 
 .cwg-intro-copy {
-  max-width: 36ch;
+  max-width: 40ch;
   font-size: 12px;
   line-height: 1.5;
+}
+
+.cwg-root .brand {
+  min-height: 32px;
 }
 
 .cwg-intro-copy .muted {
