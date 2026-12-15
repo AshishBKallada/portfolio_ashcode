@@ -1,5 +1,6 @@
 import Image from "next/image";
 import ClothWorksGallery, { type ClothWork } from "@/components/ui/cloth-works-gallery";
+import { ContactBlind } from "@/components/ContactBlind";
 import { SiteNav } from "@/components/SiteNav";
 import { projects, site } from "@/content/site";
 
@@ -12,6 +13,7 @@ const works: ClothWork[] = projects.map((p) => ({
 export default function Home() {
   return (
     <main style={{ width: "100%" }}>
+      <ContactBlind />
       <ClothWorksGallery
         works={works}
         links={[]}

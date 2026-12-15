@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   --bg: #fcfcfc;
   --fg: #0b0f24;
@@ -17,10 +19,23 @@
   color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* In the base layer so Tailwind utilities can override it. */
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  a,
+  button {
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
 }
 
 html,
@@ -36,15 +51,7 @@ body {
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
-a,
-button {
-  color: inherit;
-  font: inherit;
-  text-decoration: none;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
+
 
 a:hover {
   opacity: 0.6;
