@@ -23,6 +23,7 @@ const LIGHT = {
   lights: DARK.lights.map(invert),
 };
 
+/** Sits behind the gallery: render it before the gallery, which must have a transparent background. */
 export function ThemedTubes() {
   const [dark, setDark] = useState(false);
 
@@ -38,7 +39,7 @@ export function ThemedTubes() {
   const palette = dark ? DARK : LIGHT;
   return (
     <TubesCursor
-      className={"z-[90] " + (dark ? "mix-blend-screen" : "mix-blend-difference")}
+      className={"z-0 " + (dark ? "mix-blend-screen" : "mix-blend-difference")}
       colors={palette.colors}
       lightColors={palette.lights}
     />

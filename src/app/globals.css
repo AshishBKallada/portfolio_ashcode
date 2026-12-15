@@ -399,6 +399,11 @@ dt,
   --cwg-sans: var(--font-sans);
 }
 
+/* Transparent so the cursor trail behind it shows through between the cards. */
+main .cwg-root {
+  background: transparent;
+}
+
 .cwg-root .cwg-title {
   font-weight: 900;
   font-stretch: 112%;
