@@ -232,6 +232,7 @@ dt,
   display: flex;
   align-items: center;
   min-height: 32px;
+  font-size: 14px;
   gap: 14px;
 }
 
@@ -407,8 +408,8 @@ dt,
 }
 
 .cwg-intro-copy {
-  max-width: 40ch;
-  font-size: 12px;
+  max-width: 44ch;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -419,4 +420,13 @@ dt,
 .cwg-intro-copy .muted {
   margin-top: 6px;
   color: var(--muted);
+}
+
+/* Active project label, bottom right. */
+.cwg-root .cwg-work {
+  font-size: 15px;
+}
+
+.cwg-root .cwg-about .cwg-tags {
+  font-size: 11px;
 }
