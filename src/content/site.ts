@@ -8,6 +8,7 @@ export const site = {
     "Self-taught full stack developer. Worked on 17+ projects, from AI products to government platforms.",
   email: "ashercode4u@gmail.com",
   location: "Kochi, India",
+  resumeUrl: "/resume.pdf",
   year: 2026,
   description:
     "Ash Code — product designer and engineer building interfaces and systems people use every day.",

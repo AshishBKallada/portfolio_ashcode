@@ -1,8 +1,8 @@
 "use client";
 
-import { links } from "@/content/site";
+import { links, site } from "@/content/site";
 
-/** Top-right nav from the original design: plain links and the theme dot. */
+/** Top-right nav from the original design: plain links, resume and the theme dot. */
 export function SiteNav() {
   const toggleTheme = () => {
     const root = document.documentElement;
@@ -23,6 +23,9 @@ export function SiteNav() {
           </a>
         ))}
       </nav>
+      <a className="resume-btn" href={site.resumeUrl} target="_blank" rel="noreferrer">
+        Resume <span aria-hidden="true">↗</span>
+      </a>
       <button className="theme" onClick={toggleTheme} aria-label="Toggle dark mode" />
     </header>
   );
