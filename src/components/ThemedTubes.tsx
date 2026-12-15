@@ -6,18 +6,21 @@ import TubesCursor from "@/components/ui/tubes-cursor";
 /*
  * The tubes renderer paints an opaque black background, so the canvas is blended
  * into the page instead of covering it:
- * - dark theme: `screen` drops the black and keeps the glow, so the real navy
+ * - dark theme: `screen` drops the black and keeps the glow, so the real
  *   palette is used;
  * - light theme: `difference` over a light page shows each colour inverted, so
- *   the palette is pre-inverted and the trail still reads as navy.
+ *   the palette is pre-inverted and the trail keeps its real colour.
  */
+/** Neon green. LIGHT is the exact inverse of DARK, colour for colour. */
 const DARK = {
-  colors: ["#2a3aa8", "#5b6cff", "#8fa2ff"],
-  lights: ["#8fa2ff", "#2a3aa8", "#c7d0ff", "#5b6cff"],
+  colors: ["#39ff14", "#00ff9c", "#b6ff00"],
+  lights: ["#7dff6b", "#00ffa3", "#ccff66", "#39ff14"],
 };
+const invert = (hex: string) =>
+  "#" + (0xffffff ^ parseInt(hex.slice(1), 16)).toString(16).padStart(6, "0");
 const LIGHT = {
-  colors: ["#e9df94", "#d5c557", "#a49300"],
-  lights: ["#705d00", "#d5c557", "#382f00", "#e9df94"],
+  colors: DARK.colors.map(invert),
+  lights: DARK.lights.map(invert),
 };
 
 export function ThemedTubes() {
