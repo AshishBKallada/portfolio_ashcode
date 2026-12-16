@@ -62,8 +62,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         <SmoothScroll />
         {/* Page change: the old page is pushed up and out, the new one rises in under it.
-            Between projects (arrows, swipe, keys) the push runs sideways instead. */}
+            Between projects (arrows, swipe, keys) the push runs sideways instead.
+            No enter animation: on first load it would draw the page above the Loader. */}
         <ViewTransition
+          enter="none"
           default={{ "project-next": "push-left", "project-prev": "push-right", default: "page-push" }}
         >
           {children}

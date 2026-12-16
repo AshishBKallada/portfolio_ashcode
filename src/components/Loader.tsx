@@ -78,6 +78,8 @@ export function Loader() {
   return (
     <div
       className={`fixed inset-0 z-1000 flex flex-col items-center justify-center gap-2.5 bg-bg text-muted transition-opacity duration-600 ${done ? "pointer-events-none opacity-0" : ""}`}
+      // Its own view-transition layer, kept above the page's (see globals.css).
+      style={{ viewTransitionName: "loader" }}
       role="status"
       aria-live="polite"
       aria-label="Loading"

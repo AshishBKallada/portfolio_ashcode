@@ -151,6 +151,18 @@
 
 /* ---------- Page transitions: displacement, no fade ---------- */
 
+/* The first-load Loader rides in its own layer above the page, so a view
+   transition that runs while it is up (hydration, a Suspense reveal) can
+   never draw the page on top of it. */
+::view-transition-group(loader) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(loader),
+::view-transition-new(loader) {
+  animation: none;
+}
+
 /* The rest of the page (background) changes in place. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
