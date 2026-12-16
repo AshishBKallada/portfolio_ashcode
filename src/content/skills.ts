@@ -3,7 +3,7 @@ import {
   siExpo, siExpress, siFigma, siFirebase, siFramer, siGit, siGithub, siGoogleplay, siGreensock, siHostinger,
   siHtml5, siI18next, siJavascript, siJquery, siJson, siJsonwebtokens, siKubernetes, siLivekit, siMocha,
   siMongodb, siMui, siMysql, siNextdotjs, siNginx, siNodedotjs, siOpenjdk, siPassport, siPhp, siPostgresql,
-  siPostman, siPython, siRadixui, siRazorpay, siReact, siReacthookform, siReactquery, siRedux, siRender,
+  siPostman, siRadixui, siRazorpay, siReact, siReacthookform, siReactquery, siRedux, siRender,
   siSentry, siSocketdotio, siTailwindcss, siTypescript, siVercel, siZod,
   type SimpleIcon,
 } from "simple-icons";
@@ -21,7 +21,7 @@ const m = (name: string, mono: string): Skill => ({ name, mono });
  */
 export const skills: Skill[] = [
   // Languages
-  s("JavaScript", siJavascript), s("TypeScript", siTypescript), s("Python", siPython), s("HTML", siHtml5),
+  s("JavaScript", siJavascript), s("TypeScript", siTypescript), s("HTML", siHtml5),
   s("CSS", siCss), s("Java", siOpenjdk), s("PHP", siPhp), s("JSON", siJson),
   // Frontend
   s("React", siReact), s("Next.js", siNextdotjs), s("React Native", siReact), s("Expo", siExpo),
