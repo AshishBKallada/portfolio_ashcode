@@ -20,6 +20,14 @@ type Props = {
 const DRIFT = 0.4;
 /** How long the drift waits after the user scrolls or picks a project. */
 const IDLE_MS = 1600;
+/**
+ * Intro glide on first load: the strip speeds up, runs through a few
+ * projects, then settles into the drift. Any wheel or touch ends it.
+ */
+const INTRO_DELAY_MS = 700;
+const INTRO_MS = 4200;
+/** Peak extra speed in px/s, reached halfway through the glide. */
+const INTRO_PEAK = 380;
 /** The list is rendered three times so the strip can loop without a seam. */
 const COPIES = 3;
 
@@ -50,6 +58,8 @@ export function Showcase({ site, projects }: Props) {
     /** Wheel distance still to travel, eased out a little each frame. */
     let pending = 0;
     let prevNow = performance.now();
+    const introStart = prevNow + INTRO_DELAY_MS;
+    let introDone = reduced;
 
     const tick = (now: number) => {
       const h = setHeight();
@@ -64,6 +74,11 @@ export function Showcase({ site, projects }: Props) {
       }
 
       if (vertical) {
+        if (!introDone && now > introStart) {
+          const p = (now - introStart) / INTRO_MS;
+          if (p >= 1 || now < pausedUntil.current) introDone = true;
+          else strip.scrollTop += INTRO_PEAK * Math.sin(Math.PI * p) ** 2 * dt;
+        }
         if (!reduced && !hoverRef.current && now > pausedUntil.current) {
           strip.scrollTop += DRIFT;
         }
