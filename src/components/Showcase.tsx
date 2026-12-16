@@ -26,10 +26,12 @@ const IDLE_MS = 1600;
  * enough to bend the cloth, then settles into the drift. Any wheel or touch
  * ends it.
  */
-const INTRO_DELAY_MS = 600;
+const INTRO_DELAY_MS = 120;
 const INTRO_MS = 2600;
 /** Peak extra speed in px/s, reached halfway through the glide. */
 const INTRO_PEAK = 2600;
+/** The rush plays once per visit, not on every return to the home page. */
+let introPlayed = false;
 /** The list is rendered three times so the strip can loop without a seam. */
 const COPIES = 3;
 
@@ -60,8 +62,17 @@ export function Showcase({ site, projects }: Props) {
     /** Wheel distance still to travel, eased out a little each frame. */
     let pending = 0;
     let prevNow = performance.now();
-    const introStart = prevNow + INTRO_DELAY_MS;
-    let introDone = reduced;
+    // Start right as the loader fades, or at once if it has already gone.
+    let introStart = Infinity;
+    let introDone = reduced || introPlayed;
+    const startIntro = () => {
+      introStart = performance.now() + INTRO_DELAY_MS;
+      introPlayed = true;
+    };
+    if (!introDone) {
+      if (window.__loaderDone) startIntro();
+      else window.addEventListener("loader:done", startIntro, { once: true });
+    }
 
     const tick = (now: number) => {
       const h = setHeight();
@@ -79,7 +90,8 @@ export function Showcase({ site, projects }: Props) {
         if (!introDone && now > introStart) {
           const p = (now - introStart) / INTRO_MS;
           if (p >= 1 || now < pausedUntil.current) introDone = true;
-          else strip.scrollTop += INTRO_PEAK * Math.sin(Math.PI * p) ** 2 * dt;
+          else // Peaks a quarter of the way in, then eases off slowly.
+          strip.scrollTop += INTRO_PEAK * Math.sin(Math.PI * Math.sqrt(p)) ** 2 * dt;
         }
         if (!reduced && !hoverRef.current && now > pausedUntil.current) {
           strip.scrollTop += DRIFT;
@@ -127,6 +139,7 @@ export function Showcase({ site, projects }: Props) {
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("loader:done", startIntro);
     };
   }, []);
 
@@ -152,45 +165,76 @@ export function Showcase({ site, projects }: Props) {
   const highlighted = focus ?? active;
 
   return (
-    <main className="screen">
-      <section className="left">
+    <main className="grid h-dvh grid-cols-[1fr_minmax(260px,27vw)_minmax(200px,20vw)] overflow-hidden max-md:h-auto max-md:min-h-dvh max-md:grid-cols-1 max-md:content-start max-md:overflow-visible">
+      <section className="flex min-h-0 flex-col p-(--pad) max-md:order-1">
         <XrayHero>
-          <p className="name" data-x="header · avatar + logo + theme">
-            <span className="avatar">
-              <Image src={site.avatar} alt="" fill sizes="64px" priority />
+          <p
+            className="mb-[clamp(14px,1.4vw,24px)] flex items-center gap-2.5"
+            data-x="header · avatar + logo + theme"
+          >
+            <span className="relative size-8 flex-none overflow-hidden rounded-full shadow-[0_0_0_1px_color-mix(in_srgb,var(--fg)_12%,transparent)]">
+              <Image
+                src={site.avatar}
+                alt=""
+                fill
+                sizes="64px"
+                priority
+                className="scale-135 object-cover object-[50%_40%]"
+              />
             </span>
-            <AcLogo className="brand-logo" title={site.name} />
-            <ThemeToggle className="name-theme" />
+            <AcLogo className="block h-[15px] w-auto" title={site.name} />
+            <ThemeToggle className="ml-1.5" />
           </p>
-          <h1 className="headline" data-x="h1.headline · Archivo 900 · lh 0.86">
-            {site.title.map((line) => (
-              <span key={line}>{line}</span>
+          <h1
+            className="font-head text-[clamp(36px,4.4vw,84px)] leading-[0.86] font-black tracking-[-0.035em] uppercase [font-stretch:112%]"
+            data-x="h1 · Archivo 900 · lh 0.86"
+          >
+            {site.title.map((line, n) => (
+              <span
+                key={line}
+                className="block animate-rise"
+                style={{ animationDelay: `${n * 80}ms` }}
+              >
+                {line}
+              </span>
             ))}
           </h1>
-          <p className="intro" data-x="p.intro · Inter 14 / 1.5">
+          <p
+            className="mt-[clamp(14px,1.6vw,26px)] max-w-[36ch] animate-fade [animation-delay:300ms] md:max-w-none"
+            data-x="p · Inter Tight 12 / 1.4"
+          >
             {site.introLines.map((line) => (
-              <span key={line}>{line} </span>
+              <span key={line} className="md:block">
+                {line}{" "}
+              </span>
             ))}
           </p>
-          <p className="skills" data-x="p.skills · 12px muted">
+          <p
+            className="mt-1.5 max-w-[44ch] animate-fade text-muted [animation-delay:350ms]"
+            data-x="p · muted"
+          >
             {site.skills.join(" · ")}
           </p>
-          <p className="contact" data-x="p.contact · flex column">
+          <p
+            className="mt-3.5 flex animate-fade flex-col gap-0.5 text-muted [animation-delay:400ms]"
+            data-x="p · flex-col"
+          >
             <a href={`mailto:${site.email}`}>{site.email}</a>
             <span>{site.location}</span>
           </p>
         </XrayHero>
 
         {/* Links band, right under the stack. */}
-        <div className="home-foot">
+        <div className="mt-[22px] animate-fade [animation-delay:500ms]">
           <IconLinks />
         </div>
       </section>
 
-      <div className="strip-wrap">
+      {/* `gl-on` is set by ClothLayer while the WebGL copies draw the photos. */}
+      <div className="group/gl relative h-full min-h-0 max-md:order-2 max-md:h-auto">
         <ClothLayer stripRef={stripRef} images={images} />
         <div
-          className="strip"
+          className="relative z-1 flex h-full flex-col gap-[clamp(10px,1vw,16px)] overflow-y-auto overscroll-contain [scrollbar-width:none] max-md:h-auto max-md:snap-x max-md:snap-mandatory max-md:scroll-px-(--pad) max-md:flex-row max-md:overflow-x-auto max-md:overflow-y-hidden max-md:px-(--pad) max-md:pt-2 max-md:pb-(--pad) [&::-webkit-scrollbar]:hidden"
           ref={stripRef}
           onMouseEnter={() => (hoverRef.current = true)}
           onMouseLeave={() => (hoverRef.current = false)}
@@ -198,68 +242,82 @@ export function Showcase({ site, projects }: Props) {
           aria-label="Selected work"
         >
           {Array.from({ length: COPIES }, (_, copy) =>
-            projects.map((p, i) => (
-              <figure
-                key={`${copy}-${p.index}`}
-                data-i={i}
-                className={`shot${focus === i ? " is-focus" : ""}`}
-                aria-hidden={copy !== 1}
-              >
-                <Link
-                  href={`/projects/${slugOf(p.title)}`}
-                  className="shot-link"
-                  tabIndex={copy === 1 ? undefined : -1}
-                  aria-label={
-                    copy === 1 ? `${p.title}: project details` : undefined
-                  }
+            projects.map((p, i) => {
+              // Every third photo is a little taller, counted across all copies.
+              const tall = (copy * projects.length + i) % 3 === 1;
+              return (
+                <figure
+                  key={`${copy}-${p.index}`}
+                  data-i={i}
+                  // `shot` and `is-focus` are read by ClothLayer.
+                  className={`shot group/shot relative flex-none max-md:w-[78vw] max-md:snap-center max-md:aria-hidden:hidden${focus === i ? " is-focus" : ""}`}
+                  aria-hidden={copy !== 1}
                 >
-                  <div className="shot-media">
-                    <Image
-                      src={p.image}
-                      alt={copy === 1 ? p.alt : ""}
-                      fill
-                      sizes="(max-width: 760px) 80vw, 32vw"
-                      priority={copy === 1 && i < 2}
-                    />
-                  </div>
-                  <figcaption>
-                    <span>{p.index}</span>
-                    <span>{p.title}</span>
-                    <span>{p.year}</span>
-                  </figcaption>
-                </Link>
-              </figure>
-            )),
+                  <Link
+                    href={`/projects/${slugOf(p.title)}`}
+                    className="block cursor-pointer hover:opacity-100"
+                    tabIndex={copy === 1 ? undefined : -1}
+                    aria-label={
+                      copy === 1 ? `${p.title}: project details` : undefined
+                    }
+                  >
+                    <div
+                      className={`relative overflow-hidden bg-tint max-md:aspect-[4/3] ${tall ? "aspect-[5/3.6]" : "aspect-[5/3]"} after:pointer-events-none after:absolute after:inset-0 after:bg-tint after:mix-blend-lighten after:transition-opacity after:duration-600 after:content-[''] group-hover/shot:after:opacity-0 group-[.is-focus]/shot:after:opacity-0 group-[.gl-on]/gl:bg-transparent group-[.gl-on]/gl:after:invisible`}
+                    >
+                      {/* Grey and lifted to navy (the overlay above), full colour on hover. */}
+                      <Image
+                        src={p.image}
+                        alt={copy === 1 ? p.alt : ""}
+                        fill
+                        sizes="(max-width: 760px) 80vw, 32vw"
+                        priority={copy === 1 && i < 2}
+                        className="scale-[1.02] object-cover brightness-105 contrast-120 grayscale transition-[filter,scale] duration-700 ease-out-soft group-hover/shot:scale-[1.06] group-hover/shot:brightness-100 group-hover/shot:contrast-100 group-hover/shot:grayscale-0 group-[.is-focus]/shot:scale-[1.06] group-[.is-focus]/shot:brightness-100 group-[.is-focus]/shot:contrast-100 group-[.is-focus]/shot:grayscale-0 group-[.gl-on]/gl:invisible"
+                      />
+                    </div>
+                    <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-1 justify-between px-2.5 py-2 text-white opacity-0 transition duration-300 group-hover/shot:translate-y-0 group-hover/shot:opacity-100 group-[.is-focus]/shot:translate-y-0 group-[.is-focus]/shot:opacity-100 max-md:translate-y-0 max-md:opacity-100">
+                      <span>{p.index}</span>
+                      <span>{p.title}</span>
+                      <span>{p.year}</span>
+                    </figcaption>
+                  </Link>
+                </figure>
+              );
+            }),
           )}
         </div>
       </div>
 
-      <section className="right">
-        <div className="index">
-          <p className="label">Index</p>
-          <ol>
+      <section className="flex min-h-0 flex-col items-end p-(--pad) text-right max-md:order-0 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:justify-between max-md:pb-0">
+        <div className="my-auto max-md:hidden">
+          <p className="mb-0.5 text-muted">Index</p>
+          <ol className="list-none">
             {projects.map((p, i) => (
               <li key={p.index}>
                 <button
-                  className={highlighted === i ? "is-active" : undefined}
+                  className={`group/ix relative inline-flex py-px whitespace-nowrap transition-colors duration-250 ${highlighted === i ? "text-fg" : "text-muted"}`}
                   onClick={() => goTo(i)}
                   onMouseEnter={() => setFocus(i)}
                   onMouseLeave={() => setFocus(null)}
                   onFocus={() => setFocus(i)}
                   onBlur={() => setFocus(null)}
                 >
-                  <span className="cat">{p.category}</span>
+                  <span className="absolute right-[calc(100%+12px)] translate-x-1.5 text-muted opacity-0 transition duration-250 group-hover/ix:translate-x-0 group-hover/ix:opacity-100 group-focus-visible/ix:translate-x-0 group-focus-visible/ix:opacity-100">
+                    {p.category}
+                  </span>
                   {p.title}
                 </button>
               </li>
             ))}
           </ol>
-          <Link href="/projects" className="all-link">
+          <Link
+            href="/projects"
+            className="mt-3.5 inline-flex gap-1.5 text-[13px] font-semibold underline underline-offset-4"
+          >
             All projects <span aria-hidden="true">→</span>
           </Link>
         </div>
 
-        <p className="copy">© {site.year}</p>
+        <p className="mt-auto max-md:hidden">© {site.year}</p>
       </section>
     </main>
   );

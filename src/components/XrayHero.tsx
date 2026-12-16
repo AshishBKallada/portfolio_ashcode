@@ -100,14 +100,28 @@ export function XrayHero({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="hero" ref={wrap}>
+    <div className="relative" ref={wrap}>
       {children}
-      <div className="xray" ref={xray} aria-hidden="true" inert>
-        <pre className="xray-code">{CODE}</pre>
+      {/* `xray` carries the wireframe rules in globals.css. */}
+      <div
+        className="xray pointer-events-none absolute -inset-3 overflow-hidden p-3 [clip-path:circle(0_at_0_0)]"
+        ref={xray}
+        aria-hidden="true"
+        inert
+      >
+        <pre className="xray-code absolute top-3 right-3 m-0 w-[min(520px,70%)] text-left font-code text-[11px] leading-[1.6] font-medium whitespace-pre">
+          {CODE}
+        </pre>
         {children}
       </div>
-      <div className="xray-ring" ref={ring} aria-hidden="true">
-        <span>x-ray</span>
+      <div
+        className="pointer-events-none absolute top-0 left-0 size-60 rounded-full border border-tint/55 opacity-0 shadow-[0_0_0_6px_color-mix(in_srgb,var(--tint)_6%,transparent)]"
+        ref={ring}
+        aria-hidden="true"
+      >
+        <span className="absolute -bottom-[9px] left-1/2 -translate-x-1/2 bg-bg px-1.5 font-code text-[9px] leading-4 font-semibold tracking-[0.12em] text-tint uppercase">
+          x-ray
+        </span>
       </div>
     </div>
   );

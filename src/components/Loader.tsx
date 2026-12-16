@@ -48,6 +48,9 @@ export function Loader() {
 
   useEffect(() => {
     if (!done) return;
+    // The page underneath is now visible: let it start its intro motion.
+    window.__loaderDone = true;
+    window.dispatchEvent(new Event("loader:done"));
     const t = setTimeout(() => setGone(true), 600);
     return () => clearTimeout(t);
   }, [done]);
@@ -56,11 +59,19 @@ export function Loader() {
 
   const pct = Math.round(progress * 100);
   return (
-    <div className={`loader${done ? " is-done" : ""}`} role="status" aria-live="polite" aria-label="Loading">
-      <div className="loader-line">
-        <span style={{ transform: `scaleX(${progress})` }} />
+    <div
+      className={`fixed inset-0 z-1000 flex flex-col items-center justify-center gap-2.5 bg-bg text-muted transition-opacity duration-600 ${done ? "pointer-events-none opacity-0" : ""}`}
+      role="status"
+      aria-live="polite"
+      aria-label="Loading"
+    >
+      <div className="h-px w-[min(160px,40vw)] overflow-hidden bg-fg/12">
+        <span
+          className="block h-full origin-left bg-fg transition-transform duration-300"
+          style={{ transform: `scaleX(${progress})` }}
+        />
       </div>
-      <span className="loader-pct">{String(pct).padStart(3, "0")}</span>
+      <span className="text-[11px] tracking-[0.08em] tabular-nums">{String(pct).padStart(3, "0")}</span>
     </div>
   );
 }

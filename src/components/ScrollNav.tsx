@@ -9,7 +9,7 @@ const THRESHOLD = 6;
  * A top bar that stays pinned, slides away while the page scrolls down and
  * comes back as soon as it scrolls up. Always shown near the top.
  */
-export function ScrollNav({ children }: { children: ReactNode }) {
+export function ScrollNav({ children, className = "" }: { children: ReactNode; className?: string }) {
   const [hidden, setHidden] = useState(false);
   const [raised, setRaised] = useState(false);
 
@@ -37,7 +37,9 @@ export function ScrollNav({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <header className={`pg-top pg-nav${hidden ? " is-hidden" : ""}${raised ? " is-raised" : ""}`}>
+    <header
+      className={`sticky top-0 z-50 -mx-(--gutter) -mt-(--pad) flex min-h-8 items-center justify-between border-b bg-bg/86 px-(--gutter) py-(--pad) backdrop-blur-[10px] transition-[translate,border-color] duration-350 ease-out-soft ${hidden ? "-translate-y-full" : ""} ${raised ? "border-fg/8" : "border-transparent"} ${className}`}
+    >
       {children}
     </header>
   );

@@ -49,6 +49,10 @@ const icons = {
   ),
 };
 
+/** Icon over its label, lifting a little on hover. */
+const item =
+  "grid grid-rows-[auto_auto] place-items-center gap-1.5 text-fg/70 transition-[color,translate] duration-250 hover:-translate-y-0.5 hover:text-fg hover:opacity-100 focus-visible:text-fg [&_svg]:size-[17px]";
+
 type Item = { label: string; href: string; icon: React.ReactNode; external?: boolean };
 
 /** Icon links: LinkedIn, GitHub, Resume, Projects, Skills & tools, Contact. */
@@ -65,17 +69,17 @@ export function IconLinks({ className = "" }: { className?: string }) {
   ];
 
   return (
-    <nav aria-label="Links" className={`icon-links ${className}`}>
+    <nav aria-label="Links" className={`flex items-start gap-[22px] ${className}`}>
       {items.map((it) =>
         it.external ? (
-          <a key={it.label} href={it.href} target="_blank" rel="noreferrer">
+          <a key={it.label} href={it.href} target="_blank" rel="noreferrer" className={item}>
             {it.icon}
-            <span>{it.label}</span>
+            <span className="text-[11px] leading-none">{it.label}</span>
           </a>
         ) : (
-          <Link key={it.label} href={it.href}>
+          <Link key={it.label} href={it.href} className={item}>
             {it.icon}
-            <span>{it.label}</span>
+            <span className="text-[11px] leading-none">{it.label}</span>
           </Link>
         ),
       )}

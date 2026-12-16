@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { AcLogo } from "@/components/ui/AcLogo";
 import Image from "next/image";
 import Link from "next/link";
 import { ScrollNav } from "@/components/ScrollNav";
 import { SwipeNav } from "@/components/SwipeNav";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { BackHome } from "@/components/BackHome";
 import { notFound } from "next/navigation";
 import { details, slugOf } from "@/content/details";
 import { projects, site } from "@/content/site";
@@ -45,45 +44,57 @@ export default async function ProjectPage({ params }: Props) {
   ];
 
   return (
-    <main className="pd">
+    // Desktop: one screen, the image takes whatever height is left.
+    <main className="min-h-dvh px-(--gutter) pt-(--pad) text-sm md:flex md:h-dvh md:min-h-0 md:flex-col md:overflow-hidden">
       <SwipeNav prevHref={`/projects/${slugOf(prev.title)}`} nextHref={`/projects/${slugOf(next.title)}`} />
-      <ScrollNav>
-        <Link href="/projects" className="pg-back">
+      <ScrollNav className="md:relative md:flex-none">
+        <Link href="/projects" className="inline-flex items-center gap-2 text-[13px]">
           <span aria-hidden="true">←</span> All projects
         </Link>
-        <span className="pg-brand">
-          <Link href="/" className="pg-back" aria-label={`${site.name} — home`}>
-            <AcLogo className="brand-logo" title={site.name} />
-          </Link>
-          <ThemeToggle />
-        </span>
+        <BackHome arrow={false} />
       </ScrollNav>
 
-      <h1 className="pd-title">
-        <span className="pd-num">{p.index}</span>
+      <h1 className="mt-[clamp(32px,5vw,72px)] flex flex-none items-baseline gap-[0.35em] font-head font-black leading-[0.86] tracking-[-0.035em] [font-stretch:112%] text-[clamp(44px,6.5vw,108px)] md:mt-[clamp(12px,2.4vh,32px)] md:text-[clamp(40px,min(5.6vw,9vh),96px)]">
+        <span className="font-body text-[0.42em] font-medium tracking-normal text-muted tabular-nums [font-stretch:100%]">
+          {p.index}
+        </span>
         {p.title}
       </h1>
-      <p className="pd-overview">{d?.overview ?? p.summary}</p>
+      <p className="mt-[clamp(18px,2vw,28px)] max-w-[82ch] flex-none text-[clamp(15px,1.15vw,18px)] leading-[1.55] md:mt-[clamp(10px,1.6vh,20px)]">
+        {d?.overview ?? p.summary}
+      </p>
 
-      <div className="pd-body">
-        <div className="pd-media">
-          <Image src={p.image} alt={p.alt} fill sizes="(max-width: 760px) 100vw, 66vw" priority />
+      <div className="mt-[clamp(28px,3vw,48px)] grid grid-cols-[minmax(0,2.4fr)_minmax(240px,0.8fr)] gap-[clamp(10px,1.2vw,18px)] max-md:grid-cols-1 md:mt-[clamp(14px,2.4vh,32px)] md:min-h-0 md:flex-1">
+        <div className="relative aspect-[16/11] overflow-hidden bg-fg/6 md:aspect-auto md:h-full md:min-h-0">
+          <Image
+            src={p.image}
+            alt={p.alt}
+            fill
+            sizes="(max-width: 760px) 100vw, 66vw"
+            priority
+            className="object-cover"
+          />
         </div>
-        <aside className="pd-side">
+        <aside className="flex flex-col gap-6 leading-[1.55] md:overflow-auto">
           <p>{p.summary}</p>
-          <dl className="pd-specs">
+          <dl className="grid gap-2.5 text-xs">
             {specs.map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{v}</dd>
+              <div key={k} className="grid grid-cols-[9ch_1fr] gap-3 border-t border-fg/10 pt-2.5">
+                <dt className="text-[10.5px] font-bold tracking-[0.06em] text-fg uppercase">{k}</dt>
+                <dd className="text-muted">{v}</dd>
               </div>
             ))}
           </dl>
         </aside>
       </div>
 
-      <footer className="pd-foot">
-        <Link href="/" className="pd-home" aria-label="Home">
+      {/* Home, previous, counter and next sit together in the middle. */}
+      <footer className="mt-[clamp(48px,6vw,96px)] flex flex-none items-center justify-center gap-[clamp(24px,4vw,56px)] border-t border-fg/12 py-3.5 text-xs text-muted md:mt-[clamp(12px,2vh,24px)] [&>a]:inline-flex [&>a]:items-center [&>a]:gap-1.5 [&>a]:text-fg">
+        <Link
+          href="/"
+          className="grid size-8 place-items-center rounded-full border border-fg/22 transition-colors hover:bg-fg hover:text-bg hover:opacity-100"
+          aria-label="Home"
+        >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 10.5 12 3l9 7.5" />
             <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
@@ -92,7 +103,7 @@ export default async function ProjectPage({ params }: Props) {
         <Link href={`/projects/${slugOf(prev.title)}`} transitionTypes={["project-prev"]}>
           <span aria-hidden="true">←</span> {prev.title}
         </Link>
-        <span className="pd-count">
+        <span className="tabular-nums">
           {p.index} / {String(projects.length).padStart(2, "0")}
         </span>
         <Link href={`/projects/${slugOf(next.title)}`} transitionTypes={["project-next"]}>

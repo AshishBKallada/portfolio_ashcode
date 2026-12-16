@@ -329,5 +329,5 @@ export function ClothLayer({ stripRef, images }: Props) {
     };
   }, [stripRef, images]);
 
-  return <canvas ref={canvasRef} className="cloth-layer" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="pointer-events-none absolute top-0 -left-16 z-0 h-full w-[calc(100%+128px)] max-md:hidden" aria-hidden="true" />;
 }
