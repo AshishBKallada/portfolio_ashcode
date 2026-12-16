@@ -89,7 +89,13 @@ export function ClothLayer({ stripRef, images }: Props) {
     const canvas = canvasRef.current;
     const strip = stripRef.current;
     const wrap = canvas?.parentElement;
-    if (!canvas || !strip || !wrap) return;
+    // Tells the first-load Loader the home page is ready to show (see Loader.tsx).
+    const ready = () => {
+      if (window.__clothReady) return;
+      window.__clothReady = true;
+      window.dispatchEvent(new Event("cloth:ready"));
+    };
+    if (!canvas || !strip || !wrap) return ready();
 
     const wide = window.matchMedia("(min-width: 761px)");
     const reducedQ = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -98,7 +104,7 @@ export function ClothLayer({ stripRef, images }: Props) {
     try {
       gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     } catch {
-      return;
+      return ready();
     }
     gl.setClearColor(0x000000, 0);
     gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -106,10 +112,17 @@ export function ClothLayer({ stripRef, images }: Props) {
     const camera = new THREE.PerspectiveCamera(45, 1, 10, 10000);
 
     const loader = new THREE.TextureLoader();
+    // Ready once every texture has arrived or failed, and the next frame has drawn them.
+    let pending = images.length;
+    const settle = () => {
+      pending -= 1;
+      if (pending <= 0) requestAnimationFrame(() => requestAnimationFrame(ready));
+    };
+    if (!pending) ready();
     const textures = images.map((src) => {
       // Through the Next image optimizer: resized to 750px and served as AVIF/WebP,
       // instead of the full-size original.
-      const t = loader.load(`/_next/image?url=${encodeURIComponent(src)}&w=750&q=75`);
+      const t = loader.load(`/_next/image?url=${encodeURIComponent(src)}&w=750&q=75`, settle, undefined, settle);
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
       return t;
