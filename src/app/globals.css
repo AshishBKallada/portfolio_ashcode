@@ -3,7 +3,7 @@
 /*
  * Styling lives in Tailwind classes in the components. This file keeps only
  * what utilities cannot express cleanly: theme tokens, base resets,
- * keyframes, page transitions and the X-ray lens internals.
+ * keyframes and page transitions.
  */
 
 :root {
@@ -37,7 +37,6 @@
   --color-tint-soft: color-mix(in srgb, var(--tint) 45%, #fff);
   --font-body: var(--font-sans), system-ui, sans-serif;
   --font-head: var(--font-display), sans-serif;
-  --font-code: ui-monospace, "SF Mono", Menlo, monospace;
   --ease-out-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
   --animate-fade: fade 0.8s ease both;
   --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
@@ -230,72 +229,4 @@
   ::view-transition-new(*) {
     animation: none;
   }
-}
-
-/* ---------- X-ray lens over the hero ---------- */
-
-/* The same hero drawn as a wireframe; only the lens circle shows it. The
-   rules reach every element of the copied markup, so they stay here. */
-.xray {
-  --ink: var(--tint);
-  background-color: var(--bg);
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--tint) 9%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--tint) 9%, transparent) 1px, transparent 1px);
-  background-size: 8px 8px;
-  background-position: 12px 12px;
-}
-
-:root[data-theme="dark"] .xray {
-  --ink: color-mix(in srgb, var(--tint) 45%, #fff);
-}
-
-/* Wireframe type: outlines only, motion frozen. */
-.xray * {
-  color: transparent !important;
-  -webkit-text-stroke: 0.8px var(--ink);
-  animation: none !important;
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-/* Every labelled element boxed; headline lines dotted. */
-.xray [data-x] {
-  position: relative;
-  outline: 1px dashed color-mix(in srgb, var(--ink) 60%, transparent);
-  outline-offset: 2px;
-}
-
-.xray h1 span {
-  outline: 1px dotted color-mix(in srgb, var(--ink) 60%, transparent);
-  outline-offset: 2px;
-}
-
-.xray img,
-.xray svg {
-  opacity: 0.25 !important;
-  filter: grayscale(1);
-}
-
-/* Spec tags: tag, class and type size, pinned to each box. */
-.xray [data-x]::before {
-  content: attr(data-x);
-  position: absolute;
-  top: -15px;
-  left: 0;
-  padding: 0 4px;
-  background: var(--ink);
-  color: var(--bg) !important;
-  -webkit-text-stroke: 0;
-  font: 600 9px/13px var(--font-code);
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-/* Faint source code behind the wireframe. */
-.xray .xray-code {
-  color: var(--ink) !important;
-  -webkit-text-stroke: 0;
-  opacity: 0.22 !important;
 }

@@ -8,7 +8,6 @@ import { ClothLayer } from "@/components/ClothLayer";
 import { slugOf } from "@/content/details";
 import { IconLinks } from "@/components/IconLinks";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { XrayHero } from "@/components/XrayHero";
 import type { Project, links as Links, site as Site } from "@/content/site";
 
 type Props = {
@@ -90,8 +89,10 @@ export function Showcase({ site, projects }: Props) {
         if (!introDone && now > introStart) {
           const p = (now - introStart) / INTRO_MS;
           if (p >= 1 || now < pausedUntil.current) introDone = true;
-          else // Peaks a quarter of the way in, then eases off slowly.
-          strip.scrollTop += INTRO_PEAK * Math.sin(Math.PI * Math.sqrt(p)) ** 2 * dt;
+          else
+            // Peaks a quarter of the way in, then eases off slowly.
+            strip.scrollTop +=
+              INTRO_PEAK * Math.sin(Math.PI * Math.sqrt(p)) ** 2 * dt;
         }
         if (!reduced && !hoverRef.current && now > pausedUntil.current) {
           strip.scrollTop += DRIFT;
@@ -167,62 +168,45 @@ export function Showcase({ site, projects }: Props) {
   return (
     <main className="grid h-dvh grid-cols-[1fr_minmax(260px,27vw)_minmax(200px,20vw)] overflow-hidden max-md:h-auto max-md:min-h-dvh max-md:grid-cols-1 max-md:content-start max-md:overflow-visible">
       <section className="flex min-h-0 flex-col p-(--pad) max-md:order-1">
-        <XrayHero>
-          <p
-            className="mb-[clamp(14px,1.4vw,24px)] flex items-center gap-2.5"
-            data-x="header · avatar + logo + theme"
-          >
-            <span className="relative size-8 flex-none overflow-hidden rounded-full shadow-[0_0_0_1px_color-mix(in_srgb,var(--fg)_12%,transparent)]">
-              <Image
-                src={site.avatar}
-                alt=""
-                fill
-                sizes="64px"
-                priority
-                className="scale-135 object-cover object-[50%_40%]"
-              />
+        <p className="mb-[clamp(14px,1.4vw,24px)] flex items-center gap-2.5">
+          <span className="relative size-8 flex-none overflow-hidden rounded-full shadow-[0_0_0_1px_color-mix(in_srgb,var(--fg)_12%,transparent)]">
+            <Image
+              src={site.avatar}
+              alt=""
+              fill
+              sizes="64px"
+              priority
+              className="scale-135 object-cover object-[50%_40%]"
+            />
+          </span>
+          <AcLogo className="block h-[15px] w-auto" title={site.name} />
+          <ThemeToggle className="ml-1.5" />
+        </p>
+        <h1 className="font-head text-[clamp(36px,4.4vw,84px)] leading-[0.86] font-black tracking-[-0.035em] uppercase [font-stretch:112%]">
+          {site.title.map((line, n) => (
+            <span
+              key={line}
+              className="block animate-rise"
+              style={{ animationDelay: `${n * 80}ms` }}
+            >
+              {line}
             </span>
-            <AcLogo className="block h-[15px] w-auto" title={site.name} />
-            <ThemeToggle className="ml-1.5" />
-          </p>
-          <h1
-            className="font-head text-[clamp(36px,4.4vw,84px)] leading-[0.86] font-black tracking-[-0.035em] uppercase [font-stretch:112%]"
-            data-x="h1 · Archivo 900 · lh 0.86"
-          >
-            {site.title.map((line, n) => (
-              <span
-                key={line}
-                className="block animate-rise"
-                style={{ animationDelay: `${n * 80}ms` }}
-              >
-                {line}
-              </span>
-            ))}
-          </h1>
-          <p
-            className="mt-[clamp(14px,1.6vw,26px)] max-w-[36ch] animate-fade [animation-delay:300ms] md:max-w-none"
-            data-x="p · Inter Tight 12 / 1.4"
-          >
-            {site.introLines.map((line) => (
-              <span key={line} className="md:block">
-                {line}{" "}
-              </span>
-            ))}
-          </p>
-          <p
-            className="mt-1.5 max-w-[44ch] animate-fade text-muted [animation-delay:350ms]"
-            data-x="p · muted"
-          >
-            {site.skills.join(" · ")}
-          </p>
-          <p
-            className="mt-3.5 flex animate-fade flex-col gap-0.5 text-muted [animation-delay:400ms]"
-            data-x="p · flex-col"
-          >
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <span>{site.location}</span>
-          </p>
-        </XrayHero>
+          ))}
+        </h1>
+        <p className="mt-[clamp(14px,1.6vw,26px)] max-w-[36ch] animate-fade [animation-delay:300ms] md:max-w-none">
+          {site.introLines.map((line) => (
+            <span key={line} className="md:block">
+              {line}{" "}
+            </span>
+          ))}
+        </p>
+        <p className="mt-1.5 max-w-[44ch] animate-fade text-muted [animation-delay:350ms]">
+          {site.skills.join(" · ")}
+        </p>
+        <p className="mt-3.5 flex animate-fade flex-col gap-0.5 text-muted [animation-delay:400ms]">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <span>{site.location}</span>
+        </p>
 
         {/* Links band, right under the stack. */}
         <div className="mt-[22px] animate-fade [animation-delay:500ms]">
