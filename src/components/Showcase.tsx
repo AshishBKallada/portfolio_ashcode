@@ -157,11 +157,20 @@ export function Showcase({ site, projects }: Props) {
         </p>
         <p className="skills">{site.skills.join(" · ")}</p>
 
-        <p className="contact">
-          <a href={`mailto:${site.email}`}>{site.email}</a> · {site.location}
-        </p>
-        <SkillGrid className="home-skills" />
-        <IconLinks className="home-icons" />
+        {/* Middle band: the stack, labelled like the "Index" on the right. */}
+        <div className="home-stack">
+          <p className="label">Stack</p>
+          <SkillGrid />
+        </div>
+
+        {/* Bottom band: shares its baseline with the "© year" on the right. */}
+        <div className="home-foot">
+          <IconLinks />
+          <p className="contact">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <span>{site.location}</span>
+          </p>
+        </div>
       </section>
 
       <div className="strip-wrap">

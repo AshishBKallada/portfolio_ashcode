@@ -1285,11 +1285,7 @@ dt,
   line-height: 1;
 }
 
-.home-icons {
-  margin-top: 22px;
-  opacity: 0;
-  animation: fade 0.8s 0.45s ease forwards;
-}
+
 
 .pd-count {
   color: var(--muted);
@@ -1406,8 +1402,78 @@ dt,
   transform: translate(-50%, 0);
 }
 
-.home-skills {
-  margin-top: 20px;
+
+
+/* ---------- Home left column: three bands ---------- */
+
+/* Middle band: stack grid, given room to breathe between top and foot. */
+.home-stack {
+  margin-block: clamp(28px, 5vh, 56px) clamp(24px, 4vh, 40px);
+  opacity: 0;
+  animation: fade 0.8s 0.45s ease forwards;
+}
+
+.home-stack .label {
+  margin-bottom: 10px;
+}
+
+/* Bottom band: pinned to the foot, same baseline as "© year" on the right. */
+.home-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  max-width: 646px;
+  margin-top: auto;
   opacity: 0;
   animation: fade 0.8s 0.55s ease forwards;
+}
+
+.home-foot .contact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: 0;
+  text-align: right;
+  opacity: 1;
+  animation: none;
+}
+
+.home-foot .contact span {
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .home-foot .contact {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+/* One shared width for grid and foot, so their right edges line up:
+   18 cells of 33px (34px boxes overlapping by 1px) plus the closing line. */
+.left {
+  --rail: 100%;
+}
+
+@media (min-width: 1100px) {
+  .left {
+    --rail: calc(18 * 33px + 1px);
+  }
+
+  .left .skill-grid {
+    grid-template-columns: repeat(18, 33px);
+  }
+}
+
+.left .skill-grid,
+.home-foot {
+  width: var(--rail);
+  max-width: 100%;
+}
+
+.left .skill-grid li {
+  width: 34px;
 }
