@@ -131,9 +131,39 @@ a:hover {
 
 .intro {
   max-width: 36ch;
+}
+
+/* Wide screens: one sentence group per line, two lines in all. */
+@media (min-width: 761px) {
+  .intro {
+    max-width: none;
+  }
+
+  .intro span {
+    display: block;
+  }
+}
+
+.intro {
   margin-top: clamp(14px, 1.6vw, 26px);
   opacity: 0;
   animation: fade 0.8s 0.3s ease forwards;
+}
+
+.skills {
+  max-width: 44ch;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  opacity: 0;
+  animation: fade 0.8s 0.35s ease forwards;
+}
+
+.contact {
+  margin-top: 8px;
+  color: var(--muted);
+  opacity: 0;
+  animation: fade 0.8s 0.4s ease forwards;
 }
 
 .meta {
@@ -149,6 +179,38 @@ dt,
 }
 
 /* ---------- Strip ---------- */
+
+.strip-wrap {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+}
+
+/* WebGL cloth copies of the photos, drawn behind the strip's figures. */
+.cloth-layer {
+  position: absolute;
+  top: 0;
+  left: -64px;
+  width: calc(100% + 128px);
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.strip-wrap .strip {
+  position: relative;
+  z-index: 1;
+}
+
+/* While the cloth layer runs, the DOM photos only hold the layout. */
+.gl-on .shot-media {
+  background: transparent;
+}
+
+.gl-on .shot-media img,
+.gl-on .shot-media::after {
+  visibility: hidden;
+}
 
 .strip {
   display: flex;
@@ -334,6 +396,15 @@ dt,
 /* ---------- Small screens: stack, strip runs sideways ---------- */
 
 @media (max-width: 760px) {
+  .strip-wrap {
+    order: 2;
+    height: auto;
+  }
+
+  .cloth-layer {
+    display: none;
+  }
+
   .screen {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto auto;
@@ -453,4 +524,793 @@ dt,
 
 .cwg-root .cwg-about .cwg-tags {
   font-size: 11px;
+}
+
+/* ---------- Loader ---------- */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--bg);
+  color: var(--muted);
+  transition: opacity 0.6s ease;
+}
+
+.loader.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-line {
+  width: min(160px, 40vw);
+  height: 1px;
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  overflow: hidden;
+}
+
+.loader-line span {
+  display: block;
+  height: 100%;
+  background: var(--fg);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.loader-pct {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader,
+  .loader-line span {
+    transition: none;
+  }
+}
+
+/* ---------- Projects page and project detail ---------- */
+
+.pg,
+.pd {
+  min-height: 100dvh;
+  padding: var(--pad) clamp(16px, 3vw, 48px) 0;
+  font-size: 14px;
+}
+
+.pg-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+.pg-back {
+  display: inline-flex;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pg-head {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 36ch);
+  align-items: end;
+  gap: 24px;
+  margin-top: clamp(40px, 8vw, 120px);
+}
+
+.pg-title,
+.pd-title {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+  font-size: clamp(56px, 9vw, 150px);
+}
+
+.pg-title sup {
+  margin-left: 0.15em;
+  font-size: 0.18em;
+  letter-spacing: 0;
+  vertical-align: top;
+  position: relative;
+  top: 0.6em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-lede {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.pg-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(14px, 1.6vw, 24px);
+  margin-top: clamp(28px, 4vw, 56px);
+  padding-bottom: 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+}
+
+.pg-tabs button {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.pg-tabs button:hover,
+.pg-tabs button.is-active {
+  color: var(--fg);
+  opacity: 1;
+}
+
+.pg-tabs sup {
+  margin-left: 3px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 48px) clamp(14px, 1.6vw, 24px);
+  margin-top: clamp(20px, 2.4vw, 36px);
+}
+
+.pg-link {
+  display: block;
+}
+
+.pg-link:hover {
+  opacity: 1;
+}
+
+.pg-media,
+.pd-media {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+}
+
+.pg-media {
+  aspect-ratio: 16 / 10;
+}
+
+.pg-media img,
+.pd-media img {
+  object-fit: cover;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+.pg-link:hover .pg-media img {
+  transform: scale(1.04);
+}
+
+.pg-num {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 11px;
+  color: #fff;
+  mix-blend-mode: difference;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 14px;
+  font-size: clamp(16px, 1.3vw, 19px);
+  font-weight: 600;
+}
+
+.pg-year {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-sum {
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.pg-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.pg-tags li {
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+  border-radius: 999px;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pg-tags .pg-stack {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+.pg-foot,
+.pd-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(48px, 6vw, 96px);
+  padding: 16px 0 var(--pad);
+  border-top: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pd-foot a {
+  color: var(--fg);
+}
+
+/* Detail */
+
+.pd-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  margin-top: clamp(32px, 5vw, 72px);
+  font-size: clamp(44px, 6.5vw, 108px);
+}
+
+.pd-num {
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  font-size: 0.42em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-overview {
+  max-width: 82ch;
+  margin-top: clamp(18px, 2vw, 28px);
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.55;
+}
+
+.pd-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(240px, 0.8fr);
+  gap: clamp(10px, 1.2vw, 18px);
+  margin-top: clamp(28px, 3vw, 48px);
+}
+
+.pd-media {
+  aspect-ratio: 16 / 10;
+}
+
+
+.pd-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  line-height: 1.55;
+}
+
+.pd-specs {
+  display: grid;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.pd-specs div {
+  display: grid;
+  grid-template-columns: 9ch 1fr;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+.pd-specs dt {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  color: var(--fg);
+}
+
+.pd-specs dd {
+  color: var(--muted);
+}
+
+/* "All projects" link on the home screens. */
+.all-link {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 760px) {
+  .pg-head {
+    grid-template-columns: 1fr;
+  }
+
+  .pg-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-body {
+    grid-template-columns: 1fr;
+  }
+
+  .pd-media {
+    aspect-ratio: 16 / 11;
+  }
+}
+
+/* Projects top bar: pinned, hides on scroll down, returns on scroll up. */
+.pg-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  margin-inline: calc(-1 * clamp(16px, 3vw, 48px));
+  margin-top: calc(-1 * var(--pad));
+  padding: var(--pad) clamp(16px, 3vw, 48px);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1), border-color 0.3s ease;
+}
+
+.pg-nav.is-raised {
+  border-bottom-color: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.pg-nav.is-hidden {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-nav {
+    transition: none;
+  }
+}
+
+.pg-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  color: var(--fg);
+  font-size: 13px;
+}
+
+.pg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* LinkedIn, GitHub and Resume under the intro on the home screen. */
+.home-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 13px;
+  opacity: 0;
+  animation: fade 0.8s 0.45s ease forwards;
+}
+
+/* Project detail fits one screen: the image takes the height that is left. */
+@media (min-width: 761px) {
+  .pd {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .pd .pg-nav {
+    position: relative;
+    flex: none;
+  }
+
+  .pd-title {
+    flex: none;
+    margin-top: clamp(12px, 2.4vh, 32px);
+    font-size: clamp(40px, min(5.6vw, 9vh), 96px);
+  }
+
+  .pd-overview {
+    flex: none;
+    margin-top: clamp(10px, 1.6vh, 20px);
+  }
+
+  .pd-body {
+    flex: 1;
+    min-height: 0;
+    margin-top: clamp(14px, 2.4vh, 32px);
+  }
+
+  .pd-body .pd-media {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .pd-side {
+    overflow: auto;
+  }
+
+  .pd-foot {
+    flex: none;
+    margin-top: clamp(12px, 2vh, 24px);
+    padding-top: 12px;
+  }
+}
+
+/* Detail footer: previous, counter and next sit together in the middle. */
+.pd-foot {
+  justify-content: center;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  padding-block: 14px;
+}
+
+.pd-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (min-width: 761px) {
+  .pd-foot {
+    padding-block: 14px;
+  }
+}
+
+.pd-foot {
+  position: relative;
+}
+
+/* Home icon: first item of the centred footer group. */
+.pd-foot .pd-home {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+  border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pd-foot .pd-home:hover {
+  opacity: 1;
+  background: var(--fg);
+  color: var(--bg);
+}
+
+/* Each strip photo opens its project page. */
+.shot-link {
+  display: block;
+  cursor: pointer;
+}
+
+.shot-link:hover {
+  opacity: 1;
+}
+
+.pg {
+  padding-bottom: 64px;
+}
+
+
+/* ---------- Page transition: displacement, no fade ---------- */
+
+/* The rest of the page (background) changes in place. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(.page-push) {
+  overflow: clip;
+}
+
+::view-transition-old(.page-push) {
+  animation: page-push-out 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+::view-transition-new(.page-push) {
+  animation: page-push-in 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes page-push-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes page-push-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-push),
+  ::view-transition-new(.page-push) {
+    animation: none;
+  }
+}
+
+/* Between projects: sideways push. Next moves the page left, previous right. */
+::view-transition-group(.push-left),
+::view-transition-group(.push-right) {
+  overflow: clip;
+}
+
+::view-transition-old(.push-left) {
+  animation: push-to-left 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+::view-transition-new(.push-left) {
+  animation: push-from-right 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+::view-transition-old(.push-right) {
+  animation: push-to-right 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+::view-transition-new(.push-right) {
+  animation: push-from-left 0.7s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+@keyframes push-to-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes push-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes push-to-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes push-from-left {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.push-left),
+  ::view-transition-new(.push-left),
+  ::view-transition-old(.push-right),
+  ::view-transition-new(.push-right) {
+    animation: none;
+  }
+}
+
+
+/* ---------- Contact ---------- */
+
+.ct {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: var(--pad) clamp(16px, 3vw, 48px);
+  font-size: 14px;
+}
+
+.ct-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(24px, 5vh, 64px);
+}
+
+.ct-kicker {
+  color: var(--muted);
+  opacity: 0;
+  animation: fade 0.8s 0.1s ease forwards;
+}
+
+.ct-title {
+  margin-top: 14px;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 900;
+  font-stretch: 112%;
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+  font-size: clamp(56px, min(9vw, 15vh), 150px);
+  opacity: 0;
+  animation: fade 0.8s 0.2s ease forwards;
+}
+
+.ct-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: clamp(28px, 5vh, 56px);
+  opacity: 0;
+  animation: fade 0.8s 0.3s ease forwards;
+}
+
+.ct-email {
+  font-size: clamp(22px, 2.6vw, 40px);
+  letter-spacing: -0.02em;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ct-email:hover {
+  opacity: 1;
+  background-size: 100% 1px;
+}
+
+.ct-copy {
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+  border-radius: 999px;
+  font-size: 12px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ct-copy:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.ct-list {
+  display: grid;
+  max-width: 560px;
+  margin-top: clamp(28px, 5vh, 56px);
+  border-top: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  opacity: 0;
+  animation: fade 0.8s 0.4s ease forwards;
+}
+
+.ct-list > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+}
+
+.ct-list dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ct-list dd {
+  color: var(--muted);
+}
+
+.ct-list a:hover {
+  opacity: 1;
+  color: var(--fg);
+}
+
+.ct-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Home: sun/moon switch sits beside the name in the left column. */
+.name .name-theme {
+  margin-left: 6px;
+}
+
+
+/* Icon links under the home intro. */
+.icon-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.icon-links a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--fg) 70%, transparent);
+  transition: color 0.2s ease, transform 0.25s ease;
+}
+
+.icon-links a svg {
+  width: 17px;
+  height: 17px;
+}
+
+.icon-links a:hover,
+.icon-links a:focus-visible {
+  opacity: 1;
+  color: var(--fg);
+  transform: translateY(-2px);
+}
+
+/* Name label above the icon on hover. */
+.icon-links a::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.icon-links a:hover::after,
+.icon-links a:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.home-icons {
+  margin-top: 18px;
+  opacity: 0;
+  animation: fade 0.8s 0.45s ease forwards;
+}
+
+.pd-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* AC monogram in place of the "Ash Code" wordmark. */
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 15px;
+}
+
+.pg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

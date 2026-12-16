@@ -1,7 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { AcLogo } from "@/components/ui/AcLogo";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ClothLayer } from "@/components/ClothLayer";
+import { slugOf } from "@/content/details";
+import { IconLinks } from "@/components/IconLinks";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import type { Project, links as Links, site as Site } from "@/content/site";
 
 type Props = {
@@ -17,12 +23,13 @@ const IDLE_MS = 1600;
 /** The list is rendered three times so the strip can loop without a seam. */
 const COPIES = 3;
 
-export function Showcase({ site, links, projects }: Props) {
+export function Showcase({ site, projects }: Props) {
   const stripRef = useRef<HTMLDivElement>(null);
   const hoverRef = useRef(false);
   const pausedUntil = useRef(0);
   const [active, setActive] = useState(0);
   const [focus, setFocus] = useState<number | null>(null);
+  const images = useMemo(() => projects.map((p) => p.image), [projects]);
 
   const pause = () => {
     pausedUntil.current = performance.now() + IDLE_MS;
@@ -32,16 +39,29 @@ export function Showcase({ site, links, projects }: Props) {
   useEffect(() => {
     const strip = stripRef.current;
     if (!strip) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const setHeight = () => strip.scrollHeight / COPIES;
 
     strip.scrollTop = setHeight();
     let frame = 0;
     let last = -1;
+    /** Wheel distance still to travel, eased out a little each frame. */
+    let pending = 0;
+    let prevNow = performance.now();
 
     const tick = (now: number) => {
       const h = setHeight();
       const vertical = strip.scrollHeight > strip.clientHeight + 1;
+
+      const dt = Math.min(0.05, (now - prevNow) / 1000);
+      prevNow = now;
+      if (vertical && Math.abs(pending) > 0.1) {
+        const step = pending * (1 - Math.pow(1 - 0.1, dt * 60));
+        strip.scrollTop += step;
+        pending -= step;
+      }
 
       if (vertical) {
         if (!reduced && !hoverRef.current && now > pausedUntil.current) {
@@ -70,15 +90,19 @@ export function Showcase({ site, links, projects }: Props) {
     };
     frame = requestAnimationFrame(tick);
 
-    // The page itself never scrolls on desktop: the wheel drives the strip.
+    // The page itself never scrolls on desktop: the wheel drives the strip,
+    // eased like Lenis (lerp 0.1) instead of jumping a notch at a time.
     const onWheel = (e: WheelEvent) => {
       if (strip.scrollHeight <= strip.clientHeight + 1) return;
-      if (e.target instanceof Node && strip.contains(e.target)) {
-        pause();
-        return;
-      }
       e.preventDefault();
-      strip.scrollTop += e.deltaY;
+      const dy =
+        e.deltaMode === 1
+          ? e.deltaY * 16
+          : e.deltaMode === 2
+            ? e.deltaY * strip.clientHeight
+            : e.deltaY;
+      if (reduced) strip.scrollTop += dy;
+      else pending = Math.max(-2400, Math.min(2400, pending + dy));
       pause();
     };
     window.addEventListener("wheel", onWheel, { passive: false });
@@ -108,15 +132,6 @@ export function Showcase({ site, links, projects }: Props) {
     strip.scrollTo({ top: target, behavior: "smooth" });
   }, []);
 
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    try {
-      localStorage.setItem("theme", next);
-    } catch {}
-  };
-
   const highlighted = focus ?? active;
 
   return (
@@ -126,77 +141,75 @@ export function Showcase({ site, links, projects }: Props) {
           <span className="avatar">
             <Image src={site.avatar} alt="" fill sizes="64px" priority />
           </span>
-          {site.name}
+          <AcLogo className="brand-logo" title={site.name} />
+          <ThemeToggle className="name-theme" />
         </p>
         <h1 className="headline">
           {site.title.map((line) => (
             <span key={line}>{line}</span>
           ))}
         </h1>
-        <p className="intro">{site.intro}</p>
+        <p className="intro">
+          {site.introLines.map((line) => (
+            <span key={line}>{line} </span>
+          ))}
+        </p>
+        <p className="skills">{site.skills.join(" · ")}</p>
 
-        <dl className="meta">
-          <div>
-            <dt>Contact</dt>
-            <dd>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-            </dd>
-          </div>
-          <div>
-            <dt>Based in</dt>
-            <dd>{site.location}</dd>
-          </div>
-        </dl>
+        <p className="contact">
+          <a href={`mailto:${site.email}`}>{site.email}</a> · {site.location}
+        </p>
+        <IconLinks className="home-icons" />
       </section>
 
-      <div
-        className="strip"
-        ref={stripRef}
-        onMouseEnter={() => (hoverRef.current = true)}
-        onMouseLeave={() => (hoverRef.current = false)}
-        onTouchStart={pause}
-        aria-label="Selected work"
-      >
-        {Array.from({ length: COPIES }, (_, copy) =>
-          projects.map((p, i) => (
-            <figure
-              key={`${copy}-${p.index}`}
-              data-i={i}
-              className={`shot${focus === i ? " is-focus" : ""}`}
-              aria-hidden={copy !== 1}
-            >
-              <div className="shot-media">
-                <Image
-                  src={p.image}
-                  alt={copy === 1 ? p.alt : ""}
-                  fill
-                  sizes="(max-width: 760px) 80vw, 32vw"
-                  priority={copy === 1 && i < 2}
-                />
-              </div>
-              <figcaption>
-                <span>{p.index}</span>
-                <span>{p.title}</span>
-                <span>{p.year}</span>
-              </figcaption>
-            </figure>
-          )),
-        )}
+      <div className="strip-wrap">
+        <ClothLayer stripRef={stripRef} images={images} />
+        <div
+          className="strip"
+          ref={stripRef}
+          onMouseEnter={() => (hoverRef.current = true)}
+          onMouseLeave={() => (hoverRef.current = false)}
+          onTouchStart={pause}
+          aria-label="Selected work"
+        >
+          {Array.from({ length: COPIES }, (_, copy) =>
+            projects.map((p, i) => (
+              <figure
+                key={`${copy}-${p.index}`}
+                data-i={i}
+                className={`shot${focus === i ? " is-focus" : ""}`}
+                aria-hidden={copy !== 1}
+              >
+                <Link
+                  href={`/projects/${slugOf(p.title)}`}
+                  className="shot-link"
+                  tabIndex={copy === 1 ? undefined : -1}
+                  aria-label={
+                    copy === 1 ? `${p.title}: project details` : undefined
+                  }
+                >
+                  <div className="shot-media">
+                    <Image
+                      src={p.image}
+                      alt={copy === 1 ? p.alt : ""}
+                      fill
+                      sizes="(max-width: 760px) 80vw, 32vw"
+                      priority={copy === 1 && i < 2}
+                    />
+                  </div>
+                  <figcaption>
+                    <span>{p.index}</span>
+                    <span>{p.title}</span>
+                    <span>{p.year}</span>
+                  </figcaption>
+                </Link>
+              </figure>
+            )),
+          )}
+        </div>
       </div>
 
       <section className="right">
-        <header className="nav">
-          <nav aria-label="Elsewhere">
-            {links.map((l, i) => (
-              <a key={l.href} href={l.href} target="_blank" rel="noreferrer">
-                {l.label}
-                {i < links.length - 1 ? "," : ""}
-              </a>
-            ))}
-          </nav>
-          <button className="theme" onClick={toggleTheme} aria-label="Toggle dark mode" />
-        </header>
-
         <div className="index">
           <p className="label">Index</p>
           <ol>
@@ -216,9 +229,13 @@ export function Showcase({ site, links, projects }: Props) {
               </li>
             ))}
           </ol>
+          <Link href="/projects" className="all-link">
+            All projects <span aria-hidden="true">→</span>
+          </Link>
         </div>
 
         <p className="copy">© {site.year}</p>
+
       </section>
     </main>
   );

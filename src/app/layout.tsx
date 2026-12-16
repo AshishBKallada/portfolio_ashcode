@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import { Archivo, Inter_Tight } from "next/font/google";
 import { site } from "@/content/site";
+import { Loader } from "@/components/Loader";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
 const sans = Inter_Tight({
@@ -32,7 +35,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Loader />
+        <SmoothScroll />
+        {/* Page change: the old page is pushed up and out, the new one rises in under it.
+            Between projects (arrows, swipe, keys) the push runs sideways instead. */}
+        <ViewTransition
+          default={{ "project-next": "push-left", "project-prev": "push-right", default: "page-push" }}
+        >
+          {children}
+        </ViewTransition>
+      </body>
     </html>
   );
 }

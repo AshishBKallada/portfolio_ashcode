@@ -139,8 +139,8 @@ export function edgeWeight(u: number, v: number) {
 
 // --- cloth ------------------------------------------------------------------
 
-const SEG_X = 16
-const SEG_Y = 18
+export const SEG_X = 16
+export const SEG_Y = 18
 
 /**
  * A poster as a stretched membrane: every vertex is pulled back to its flat
@@ -149,7 +149,7 @@ const SEG_Y = 18
  * about a second. Motion of the row drags the free edges behind and makes
  * them flutter; the cursor pushes the surface where it passes.
  */
-class Cloth {
+export class Cloth {
   n = (SEG_X + 1) * (SEG_Y + 1)
   off = new Float32Array(this.n * 3)
   vel = new Float32Array(this.n * 3)
