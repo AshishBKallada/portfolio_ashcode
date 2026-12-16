@@ -1494,3 +1494,50 @@ dt,
     animation: none;
   }
 }
+
+/* Skills left, tools right, split by a hairline. */
+.sk-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  width: 100%;
+  max-width: 1320px;
+  margin-top: clamp(28px, 4.5vh, 52px);
+}
+
+.sk-col + .sk-col {
+  border-left: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
+}
+
+.sk-col {
+  padding-inline: clamp(12px, 2vw, 32px);
+}
+
+.sk-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sk-cols .sk-cloud {
+  max-width: none;
+  margin-top: 22px;
+  gap: 18px clamp(6px, 0.8vw, 14px);
+}
+
+.sk-cols .sk-cloud li {
+  width: 78px;
+}
+
+@media (max-width: 760px) {
+  .sk-cols {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .sk-col + .sk-col {
+    border-left: 0;
+  }
+}
