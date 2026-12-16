@@ -9,7 +9,8 @@
 :root {
   --bg: #fcfcfc;
   --fg: #0b0f24;
-  --muted: #8a8d99;
+  /* Secondary text: 5:1 on the ground (WCAG AA needs 4.5:1). */
+  --muted: #6a6d79;
   /* Navy the photos' blacks are lifted to: the one accent on the page. */
   --tint: #16206b;
   --pad: clamp(14px, 1.25vw, 22px);
@@ -21,7 +22,7 @@
 :root[data-theme="dark"] {
   --bg: #0b0d16;
   --fg: #eceef6;
-  --muted: #6d7184;
+  --muted: #8e92a4;
   --tint: #2a3aa8;
   color-scheme: dark;
 }

@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ScrollNav } from "@/components/ScrollNav";
 import { SwipeNav } from "@/components/SwipeNav";
-import { BackHome } from "@/components/BackHome";
 import { notFound } from "next/navigation";
 import { details, slugOf } from "@/content/details";
-import { projects, site } from "@/content/site";
+import { projects, site, siteUrl } from "@/content/site";
+import { JsonLd, person } from "@/lib/jsonld";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,10 +22,23 @@ function find(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const hit = find((await params).slug);
   if (!hit) return {};
-  return { title: `${hit.p.title} — ${site.name}`, description: hit.p.summary };
+  const { p } = hit;
+  const description = details[p.index]?.overview ?? p.summary;
+  const url = `/projects/${slugOf(p.title)}`;
+  return {
+    title: `${p.title}: ${p.category}`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      url,
+      title: `${p.title} — ${site.fullName}`,
+      description,
+      images: [{ url: p.image, width: 1120, height: 700, alt: p.alt }],
+    },
+  };
 }
 
-/** One project: number and name, overview, the image and a spec list. */
+/** One project: name and specs, the overview, the captioned image on the right three quarters, then previous and next. */
 export default async function ProjectPage({ params }: Props) {
   const hit = find((await params).slug);
   if (!hit) notFound();
@@ -35,79 +48,135 @@ export default async function ProjectPage({ params }: Props) {
   const next = projects[(i + 1) % projects.length];
 
   const specs: [string, string][] = [
-    ["Project", p.title],
     ["Sector", d?.sector ?? "—"],
     ["Role", d?.role ?? "—"],
     ["Platform", p.kinds.filter((k) => k === "Web" || k === "Mobile").join(" / ") || "—"],
-    ["Stack", d?.stack ?? p.category],
     ["Year", String(p.year)],
+    ["Stack", d?.stack ?? p.category],
   ];
 
   return (
-    // Desktop: one screen, the image takes whatever height is left.
-    <main className="min-h-dvh px-(--gutter) pt-(--pad) text-sm md:flex md:h-dvh md:min-h-0 md:flex-col md:overflow-hidden">
+    // Desktop: one screen; the picture takes the height left.
+    <main className="min-h-dvh px-(--gutter) pt-(--pad) text-[13px] leading-[1.45] md:flex md:h-dvh md:min-h-0 md:flex-col md:overflow-hidden">
+      <JsonLd
+        data={{
+          "@graph": [
+            {
+              "@type": "CreativeWork",
+              name: p.title,
+              headline: `${p.title}: ${p.category}`,
+              description: d?.overview ?? p.summary,
+              image: `${siteUrl}${p.image}`,
+              url: `${siteUrl}/projects/${slugOf(p.title)}`,
+              dateCreated: String(p.year),
+              genre: d?.sector,
+              keywords: d?.stack,
+              creator: { "@id": person["@id"] },
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+                { "@type": "ListItem", position: 2, name: "Projects", item: `${siteUrl}/projects` },
+                { "@type": "ListItem", position: 3, name: p.title },
+              ],
+            },
+          ],
+        }}
+      />
       <SwipeNav prevHref={`/projects/${slugOf(prev.title)}`} nextHref={`/projects/${slugOf(next.title)}`} />
       <ScrollNav className="md:relative md:flex-none">
-        <Link href="/projects" className="inline-flex items-center gap-2 text-[13px]">
-          <span aria-hidden="true">←</span> All projects
+        <Link href="/projects" className="group inline-flex items-center gap-2 hover:opacity-100">
+          <span aria-hidden="true" className="transition-transform duration-300 ease-out-soft group-hover:-translate-x-0.5">
+            ←
+          </span>
+          All projects
         </Link>
-        <BackHome arrow={false} />
       </ScrollNav>
 
-      <h1 className="mt-[clamp(32px,5vw,72px)] flex flex-none items-baseline gap-[0.35em] font-head font-black leading-[0.86] tracking-[-0.035em] [font-stretch:112%] text-[clamp(44px,6.5vw,108px)] md:mt-[clamp(12px,2.4vh,32px)] md:text-[clamp(40px,min(5.6vw,9vh),96px)]">
-        <span className="font-body text-[0.42em] font-medium tracking-normal text-muted tabular-nums [font-stretch:100%]">
-          {p.index}
-        </span>
-        {p.title}
-      </h1>
-      <p className="mt-[clamp(18px,2vw,28px)] max-w-[82ch] flex-none text-[clamp(15px,1.15vw,18px)] leading-[1.55] md:mt-[clamp(10px,1.6vh,20px)]">
-        {d?.overview ?? p.summary}
-      </p>
-
-      <div className="mt-[clamp(28px,3vw,48px)] grid grid-cols-[minmax(0,2.4fr)_minmax(240px,0.8fr)] gap-[clamp(10px,1.2vw,18px)] max-md:grid-cols-1 md:mt-[clamp(14px,2.4vh,32px)] md:min-h-0 md:flex-1">
-        <div className="relative aspect-[16/11] overflow-hidden bg-fg/6 md:aspect-auto md:h-full md:min-h-0">
-          <Image
-            src={p.image}
-            alt={p.alt}
-            fill
-            sizes="(max-width: 760px) 100vw, 66vw"
-            priority
-            className="object-cover"
-          />
-        </div>
-        <aside className="flex flex-col gap-6 leading-[1.55] md:overflow-auto">
-          <p>{p.summary}</p>
-          <dl className="grid gap-2.5 text-xs">
+      {/* Left half: title and specs. Right half: overview. */}
+      <header className="mt-[clamp(24px,4vw,56px)] grid flex-none grid-cols-4 gap-x-[clamp(16px,2vw,32px)] gap-y-6 max-md:grid-cols-1">
+        <div className="col-span-2 max-md:contents">
+          <h1 className="animate-rise text-[clamp(32px,3.2vw,52px)] leading-none font-medium tracking-[-0.035em]">
+            {p.title}
+          </h1>
+          <dl className="mt-[clamp(24px,3vw,40px)] grid max-w-[720px] animate-rise grid-cols-4 gap-x-[clamp(16px,2vw,32px)] gap-y-3 [animation-delay:160ms] max-md:order-3 max-md:mt-0 max-md:grid-cols-2">
             {specs.map(([k, v]) => (
-              <div key={k} className="grid grid-cols-[9ch_1fr] gap-3 border-t border-fg/10 pt-2.5">
-                <dt className="text-[10.5px] font-bold tracking-[0.06em] text-fg uppercase">{k}</dt>
-                <dd className="text-muted">{v}</dd>
+              <div key={k} className={k === "Stack" ? "col-span-4 max-md:col-span-2" : ""}>
+                <dt className="text-fg/62">{k}</dt>
+                <dd className="mt-0.5">{v}</dd>
               </div>
             ))}
           </dl>
-        </aside>
+        </div>
+        <p className="col-span-2 max-w-[40ch] animate-rise text-[clamp(18px,1.6vw,26px)] leading-[1.28] tracking-[-0.015em] [animation-delay:80ms] max-md:order-2 max-md:col-span-1">
+          {d?.overview ?? p.summary}
+        </p>
+      </header>
+
+      {/* Caption row and picture on the right three quarters. On desktop the box is a size
+          container: the picture is as wide as it can be while its height still fits the
+          screen, so nothing is cropped and the page never scrolls. */}
+      <div className="mt-[clamp(40px,6vw,88px)] grid grid-cols-4 gap-x-[clamp(16px,2vw,32px)] max-md:grid-cols-1 md:mt-[clamp(20px,4vh,56px)] md:min-h-0 md:flex-1">
+        <div className="col-span-3 col-start-2 max-md:col-span-1 max-md:col-start-1 md:flex md:min-h-0 md:justify-end md:[container-type:size]">
+          <figure className="md:w-[min(100cqw,calc((100cqh-28px)*1.6))]">
+            <figcaption className="grid h-7 grid-cols-[auto_1fr_auto] items-start gap-x-4">
+              <span className="tabular-nums">({p.index})</span>
+              <span className="font-semibold">{p.title}</span>
+              <span className="text-fg/62">
+                <span className="max-md:hidden">{p.category} · </span>
+                <span className="tabular-nums">{p.year}</span>
+              </span>
+            </figcaption>
+            <div className="relative aspect-[16/10] animate-[fade_1s_ease_200ms_both] overflow-hidden bg-fg/6">
+              <Image src={p.image} alt={p.alt} fill sizes="(max-width: 760px) 100vw, 75vw" priority className="object-cover" />
+            </div>
+          </figure>
+        </div>
       </div>
 
-      {/* Home, previous, counter and next sit together in the middle. */}
-      <footer className="mt-[clamp(48px,6vw,96px)] flex flex-none items-center justify-center gap-[clamp(24px,4vw,56px)] border-t border-fg/12 py-3.5 text-xs text-muted md:mt-[clamp(12px,2vh,24px)] [&>a]:inline-flex [&>a]:items-center [&>a]:gap-1.5 [&>a]:text-fg">
+      {/* Previous at the left edge, home and counter in the middle, next at the right edge. */}
+      <footer className="grid flex-none grid-cols-[1fr_auto_1fr] items-center gap-4 py-[clamp(12px,2.2vh,24px)]">
         <Link
-          href="/"
-          className="grid size-8 place-items-center rounded-full border border-fg/22 transition-colors hover:bg-fg hover:text-bg hover:opacity-100"
-          aria-label="Home"
+          href={`/projects/${slugOf(prev.title)}`}
+          transitionTypes={["project-prev"]}
+          className="group inline-flex min-h-11 items-center gap-2 justify-self-start hover:opacity-100"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 10.5 12 3l9 7.5" />
-            <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
-          </svg>
+          <span aria-hidden="true" className="transition-transform duration-300 ease-out-soft group-hover:-translate-x-1">
+            ←
+          </span>
+          <span>
+            <span className="text-fg/62 max-sm:sr-only">Previous </span>
+            {prev.title}
+          </span>
         </Link>
-        <Link href={`/projects/${slugOf(prev.title)}`} transitionTypes={["project-prev"]}>
-          <span aria-hidden="true">←</span> {prev.title}
-        </Link>
-        <span className="tabular-nums">
-          {p.index} / {String(projects.length).padStart(2, "0")}
-        </span>
-        <Link href={`/projects/${slugOf(next.title)}`} transitionTypes={["project-next"]}>
-          {next.title} <span aria-hidden="true">→</span>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            aria-label="Home"
+            className="grid size-11 place-items-center rounded-full bg-fg/6 transition-colors hover:bg-fg hover:text-bg hover:opacity-100"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V21h5v-6h4v6h5V9.5" />
+            </svg>
+          </Link>
+          <span className="tabular-nums text-fg/62">
+            {i + 1} of {projects.length}
+          </span>
+        </div>
+        <Link
+          href={`/projects/${slugOf(next.title)}`}
+          transitionTypes={["project-next"]}
+          className="group inline-flex min-h-11 items-center gap-2 justify-self-end text-right hover:opacity-100"
+        >
+          <span>
+            <span className="text-fg/62 max-sm:sr-only">Next </span>
+            {next.title}
+          </span>
+          <span aria-hidden="true" className="transition-transform duration-300 ease-out-soft group-hover:translate-x-1">
+            →
+          </span>
         </Link>
       </footer>
     </main>

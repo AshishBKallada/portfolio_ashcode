@@ -74,12 +74,12 @@ export function IconLinks({ className = "" }: { className?: string }) {
         it.external ? (
           <a key={it.label} href={it.href} target="_blank" rel="noreferrer" className={item}>
             {it.icon}
-            <span className="text-[11px] leading-none">{it.label}</span>
+            <span className="text-xs leading-none">{it.label}</span>
           </a>
         ) : (
           <Link key={it.label} href={it.href} className={item}>
             {it.icon}
-            <span className="text-[11px] leading-none">{it.label}</span>
+            <span className="text-xs leading-none">{it.label}</span>
           </Link>
         ),
       )}

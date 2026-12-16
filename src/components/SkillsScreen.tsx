@@ -48,7 +48,7 @@ function Cloud({
       className={`px-[clamp(12px,2vw,32px)] ${divider ? "border-fg/10 md:border-l" : ""}`}
       aria-label={title}
     >
-      <h2 className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">{title}</h2>
+      <h2 className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">{title}</h2>
       <ul className="mt-[22px] flex list-none flex-wrap justify-center gap-x-[clamp(6px,0.8vw,14px)] gap-y-[18px]">
         {items.map((k, i) => (
           <li
@@ -71,7 +71,7 @@ function Cloud({
                 </span>
               )}
             </span>
-            <span className="text-[11px] leading-[1.25] font-medium text-muted transition-colors group-hover:text-fg">
+            <span className="text-xs leading-[1.25] font-medium text-muted transition-colors group-hover:text-fg">
               {k.name}
             </span>
           </li>

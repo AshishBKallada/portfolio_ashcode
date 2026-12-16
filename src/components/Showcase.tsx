@@ -1,14 +1,20 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { AcLogo } from "@/components/ui/AcLogo";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ClothLayer } from "@/components/ClothLayer";
 import { slugOf } from "@/content/details";
 import { IconLinks } from "@/components/IconLinks";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import type { Project, links as Links, site as Site } from "@/content/site";
+
+/**
+ * The WebGL cloth (three.js, ~540 KB) loads in its own chunk after the page is up,
+ * so it never blocks the first paint and other pages never download it.
+ */
+const ClothLayer = dynamic(() => import("@/components/ClothLayer").then((m) => m.ClothLayer), { ssr: false });
 
 type Props = {
   site: typeof Site;
@@ -242,7 +248,7 @@ export function Showcase({ site, projects }: Props) {
                     className="block cursor-pointer hover:opacity-100"
                     tabIndex={copy === 1 ? undefined : -1}
                     aria-label={
-                      copy === 1 ? `${p.title}: project details` : undefined
+                      copy === 1 ? `${p.title}, project details` : undefined
                     }
                   >
                     <div
@@ -254,7 +260,9 @@ export function Showcase({ site, projects }: Props) {
                         alt={copy === 1 ? p.alt : ""}
                         fill
                         sizes="(max-width: 760px) 80vw, 32vw"
-                        priority={copy === 1 && i < 2}
+                        // The first paint shows copy 0 (the strip starts at the top before
+                        // script runs), then copy 1; both share the same image URLs.
+                        priority={copy < 2 && i < 2}
                         className="scale-[1.02] object-cover brightness-105 contrast-120 grayscale transition-[filter,scale] duration-700 ease-out-soft group-hover/shot:scale-[1.06] group-hover/shot:brightness-100 group-hover/shot:contrast-100 group-hover/shot:grayscale-0 group-[.is-focus]/shot:scale-[1.06] group-[.is-focus]/shot:brightness-100 group-[.is-focus]/shot:contrast-100 group-[.is-focus]/shot:grayscale-0 group-[.gl-on]/gl:invisible"
                       />
                     </div>
@@ -273,7 +281,6 @@ export function Showcase({ site, projects }: Props) {
 
       <section className="flex min-h-0 flex-col items-end p-(--pad) text-right max-md:order-0 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:justify-between max-md:pb-0">
         <div className="my-auto max-md:hidden">
-          <p className="mb-0.5 text-muted">Index</p>
           <ol className="list-none">
             {projects.map((p, i) => (
               <li key={p.index}>

@@ -1,5 +1,18 @@
 /** Copy and project data. Projects match ../portfolio/src/content/site.ts. */
 
+/**
+ * The site's public address, used for canonical URLs, the sitemap and social
+ * previews. NEXT_PUBLIC_SITE_URL wins (set it when a custom domain is added);
+ * on Vercel the production domain is used, so previews point search engines
+ * at production too.
+ */
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000")
+).replace(/\/$/, "");
+
 export const site = {
   name: "Ash Code",
   fullName: "Ashish B Kallada",
@@ -157,26 +170,16 @@ export const projects: Project[] = [
   },
   {
     index: "12",
-    title: "BeyondScale",
-    category: "AI security site · Next.js",
-    summary: "Marketing site and admin for an AI security company.",
-    kinds: ["Web", "AI"],
-    year: 2026,
-    image: "/images/works/bys.webp",
-    alt: "Laptop in a dark studio showing a cybersecurity website inside a glowing shield",
-  },
-  {
-    index: "13",
     title: "Dovient",
-    category: "Maintenance copilot · Payload CMS",
-    summary: "Maintenance copilot for factory work orders.",
-    kinds: ["Web", "AI"],
+    category: "Marketing website · Next.js & Payload",
+    summary: "Marketing website for a maintenance copilot.",
+    kinds: ["Web"],
     year: 2025,
     image: "/images/works/cmms.webp",
     alt: "Rugged tablet on a factory railing showing maintenance work orders",
   },
   {
-    index: "14",
+    index: "13",
     title: "ValuesRate",
     category: "Ethical company ratings",
     summary: "Rates companies against your own values.",
@@ -186,17 +189,17 @@ export const projects: Project[] = [
     alt: "Phone on a mirror in a meadow showing a personalised value match score",
   },
   {
-    index: "15",
+    index: "14",
     title: "Sitara",
-    category: "All-in-one SMB suite",
-    summary: "CRM, HR, POS and more in one platform.",
+    category: "Lead generation · SMB suite",
+    summary: "Lead generation module for an all-in-one business suite.",
     kinds: ["Web"],
     year: 2026,
     image: "/images/works/sitara.webp",
     alt: "Monitor among floating app cards showing a business suite with CRM, HR and POS",
   },
   {
-    index: "16",
+    index: "15",
     title: "P4",
     category: "Citizen help app · React Native",
     summary: "Citizens raise needs and chat with their manager.",
@@ -206,7 +209,7 @@ export const projects: Project[] = [
     alt: "Phone on a village tea stall counter showing a citizen chat and need tracker",
   },
   {
-    index: "17",
+    index: "16",
     title: "KADA Field",
     category: "Field survey app · React Native",
     summary: "Field survey and event check-in app.",
@@ -216,7 +219,7 @@ export const projects: Project[] = [
     alt: "Two phones on a yoga mat showing a skill census form and a Yoga Day check-in",
   },
   {
-    index: "18",
+    index: "17",
     title: "Fastcare",
     category: "Wound photo app · LiDAR",
     summary: "Guided wound photos with LiDAR distance.",
@@ -226,7 +229,7 @@ export const projects: Project[] = [
     alt: "Phone on a clinic tray showing a camera guide with a distance reading",
   },
   {
-    index: "19",
+    index: "18",
     title: "FC3 Scribe",
     category: "Hands-free AI scribe · LangGraph",
     summary: "Turns spoken notes into structured wound records.",
@@ -236,17 +239,7 @@ export const projects: Project[] = [
     alt: "Tablet on a hospital cart showing a live transcript turning into a clinical note",
   },
   {
-    index: "20",
-    title: "DermaCare AI",
-    category: "Vitiligo scoring · Vision AI",
-    summary: "Scores vitiligo from skin photos.",
-    kinds: ["AI"],
-    year: 2026,
-    image: "/images/works/dermacare.webp",
-    alt: "Monitor in a research lab showing a skin patch outline and severity score",
-  },
-  {
-    index: "21",
+    index: "19",
     title: "GramHive",
     category: "Social media web app · MERN",
     summary: "Social app with stories, chat and video calls.",
@@ -256,7 +249,7 @@ export const projects: Project[] = [
     alt: "Laptop and phone on a terracotta desk showing a social feed with stories, chat and a video call",
   },
   {
-    index: "22",
+    index: "20",
     title: "BassHeads",
     category: "E-commerce store · Node & MongoDB",
     summary: "Audio store with cart, checkout and admin.",

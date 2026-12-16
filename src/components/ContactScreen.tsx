@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AsciiPortrait } from "@/components/AsciiPortrait";
 import { ScrollNav } from "@/components/ScrollNav";
 import { BackHome } from "@/components/BackHome";
 import { links, site } from "@/content/site";
-
-const row = "grid grid-cols-[110px_1fr] gap-4 border-b border-fg/12 py-3";
-const rowLabel = "text-[11px] font-semibold tracking-[0.06em] uppercase";
 
 /** Local time in Kochi, updated every 30 s. */
 function useKochiTime() {
@@ -26,7 +22,46 @@ function useKochiTime() {
   return time;
 }
 
-/** Contact screen: big heading, the email with a copy button, and a short list of where else to find me. */
+/** Secondary small text: the ink at reduced strength, still above 4.5:1 on the ground. */
+const soft = "text-fg/62";
+
+/** Small grid column: a soft label over its content, both at the small text size. */
+function Col({ label, children, delay }: { label: string; children: React.ReactNode; delay: number }) {
+  return (
+    <div className="animate-rise" style={{ animationDelay: `${delay}ms` }}>
+      <p className={soft}>{label}</p>
+      <div className="mt-2 space-y-1">{children}</div>
+    </div>
+  );
+}
+
+/** A small text link whose underline appears and whose arrow slides on hover. */
+function SmallLink({ href, children, external = true }: { href: string; children: React.ReactNode; external?: boolean }) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      className="group inline-flex min-h-6 items-center gap-1.5 hover:opacity-100"
+    >
+      <span className="underline decoration-transparent underline-offset-[3px] transition-[text-decoration-color] duration-300 group-hover:decoration-current">
+        {children}
+      </span>
+      <span
+        aria-hidden="true"
+        className="inline-block transition-transform duration-300 ease-out-soft group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      >
+        ↗
+      </span>
+    </a>
+  );
+}
+
+
+/**
+ * Contact screen, set like a white editorial poster: one huge line (the email,
+ * which is the action and the title) and everything else in small text on a
+ * three-column grid.
+ */
 export function ContactScreen() {
   const time = useKochiTime();
   const [copied, setCopied] = useState(false);
@@ -41,74 +76,61 @@ export function ContactScreen() {
     }
   };
 
-  const rows = [
-    ...links.map((l) => ({
-      label: l.label,
-      value: l.href.replace(/^https?:\/\/(www\.)?/, ""),
-      href: l.href,
-    })),
-    { label: "Resume", value: "Download PDF", href: site.resumeUrl },
-  ];
+  const [user, domain] = site.email.split("@");
 
   return (
-    <main className="flex min-h-dvh flex-col px-(--gutter) py-(--pad) text-sm">
+    <main className="flex min-h-dvh flex-col px-(--gutter) py-(--pad) text-[13px] leading-[1.45]">
       <ScrollNav>
         <BackHome />
       </ScrollNav>
 
-      {/* Details left, half-block portrait right. */}
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] gap-[clamp(24px,4vw,64px)] max-md:grid-cols-1">
-        <div className="flex flex-1 flex-col justify-center py-[clamp(24px,5vh,64px)]">
-          <p className="animate-fade text-muted [animation-delay:100ms]">Contact</p>
-          <h1 className="mt-3.5 animate-fade font-head font-black leading-[0.86] tracking-[-0.035em] [font-stretch:112%] text-[clamp(56px,min(9vw,15vh),150px)] [animation-delay:200ms] md:text-[clamp(48px,min(5.6vw,13vh),120px)]">
-            Let&rsquo;s build
-            <br />
-            something.
-          </h1>
+      {/* Small text on three columns. */}
+      <section className="mt-[clamp(28px,6vh,72px)] grid grid-cols-3 gap-x-[clamp(16px,2vw,32px)] gap-y-7 max-md:grid-cols-2">
 
-          <div className="mt-[clamp(28px,5vh,56px)] flex animate-fade flex-wrap items-center gap-x-5 gap-y-3.5 [animation-delay:300ms]">
-            {/* Underline draws in from the left on hover. */}
-            <a
-              href={`mailto:${site.email}`}
-              className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0_1px] bg-left-bottom bg-no-repeat text-[clamp(22px,2.6vw,40px)] tracking-[-0.02em] transition-[background-size] duration-450 ease-out-soft hover:bg-[length:100%_1px] hover:opacity-100"
-            >
+        <Col label="Write" delay={0}>
+          <p>
+            <SmallLink href={`mailto:${site.email}`} external={false}>
               {site.email}
-            </a>
+            </SmallLink>
+          </p>
+          <p className="pt-2">
             <button
               type="button"
-              className="rounded-full border border-fg/22 px-3.5 py-1.5 text-xs transition-colors hover:bg-fg hover:text-bg"
               onClick={copy}
               aria-live="polite"
+              className="inline-flex h-11 items-center rounded-full bg-fg px-5 text-bg transition-[translate,background-color] duration-200 hover:-translate-y-px hover:bg-tint active:translate-y-0"
             >
-              {copied ? "Copied" : "Copy"}
+              {copied ? "Copied" : "Copy address"}
             </button>
-          </div>
+          </p>
+        </Col>
 
-          <dl className="mt-[clamp(28px,5vh,56px)] grid max-w-[560px] animate-fade border-t border-fg/12 [animation-delay:400ms]">
-            <div className={row}>
-              <dt className={rowLabel}>Based in</dt>
-              <dd className="text-muted">
-                {site.location}
-                {time && <span className="tabular-nums"> · {time} local time</span>}
-              </dd>
-            </div>
-            {rows.map((r) => (
-              <div key={r.label} className={row}>
-                <dt className={rowLabel}>{r.label}</dt>
-                <dd className="text-muted">
-                  <a href={r.href} target="_blank" rel="noreferrer" className="hover:text-fg hover:opacity-100">
-                    {r.value} <span aria-hidden="true">↗</span>
-                  </a>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <Col label="Elsewhere" delay={80}>
+          {links.map((l) => (
+            <p key={l.label}>
+              <SmallLink href={l.href}>{l.label}</SmallLink>
+            </p>
+          ))}
+          <p>
+            <SmallLink href={site.resumeUrl}>Resume (PDF)</SmallLink>
+          </p>
+        </Col>
 
-        <figure className="relative my-[clamp(16px,3vh,40px)] min-h-0 animate-[fade_1.2s_ease_350ms_both] max-md:h-[70vh]">
-          <AsciiPortrait src={site.avatar} className="absolute inset-0 size-full" />
-        </figure>
-      </div>
+        <Col label="Based in" delay={160}>
+          <p>{site.location}</p>
+          <p className={`tabular-nums ${soft}`}>{time ? `${time} local time, IST` : "IST, UTC+5:30"}</p>
+          <p className={soft}>Open to new roles.</p>
+        </Col>
+      </section>
+
+      {/* The one huge line, and the page title: the address itself. */}
+      <h1 className="order-last mt-auto pt-[clamp(40px,7vh,80px)] pb-[0.1em] animate-rise font-head font-black leading-[0.9] tracking-[-0.045em] whitespace-nowrap [animation-delay:400ms] text-[min(7.2vw,14vh)] md:text-[min(7.37vw,14vh)]">
+        <a href={`mailto:${site.email}`} aria-label={`Email ${site.email}`} className="group hover:opacity-100">
+          <span className="transition-colors duration-300 group-hover:text-tint">{user}</span>
+          <span className={`${soft} transition-colors duration-300 group-hover:text-fg`}>@{domain}</span>
+        </a>
+      </h1>
+
     </main>
   );
 }

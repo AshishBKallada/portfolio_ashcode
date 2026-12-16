@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { Cloth, SEG_X, SEG_Y } from "@/components/ui/cloth-works-gallery";
+import { Cloth, SEG_X, SEG_Y } from "@/components/cloth";
 
 type Props = {
   /** The vertical strip whose `.shot` figures are drawn as cloth. */
@@ -107,7 +107,9 @@ export function ClothLayer({ stripRef, images }: Props) {
 
     const loader = new THREE.TextureLoader();
     const textures = images.map((src) => {
-      const t = loader.load(src);
+      // Through the Next image optimizer: resized to 750px and served as AVIF/WebP,
+      // instead of the full-size original.
+      const t = loader.load(`/_next/image?url=${encodeURIComponent(src)}&w=750&q=75`);
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
       return t;

@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ViewTransition } from "react";
 import { Archivo, Inter_Tight } from "next/font/google";
-import { site } from "@/content/site";
+import { site, siteUrl } from "@/content/site";
 import { Loader } from "@/components/Loader";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
@@ -21,9 +21,32 @@ const display = Archivo({
   display: "swap",
 });
 
+/**
+ * Site-wide defaults. Each page sets its own title, description and canonical
+ * URL; the title template adds the name, and app/opengraph-image.tsx gives
+ * every page a link preview unless it brings its own image.
+ */
 export const metadata: Metadata = {
-  title: `${site.name} — ${site.title.join(" ")}`,
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${site.fullName} — Full stack developer in Kochi`,
+    template: `%s — ${site.fullName}`,
+  },
   description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.fullName, url: siteUrl }],
+  creator: site.fullName,
+  openGraph: { type: "website", siteName: `${site.fullName} (${site.name})`, locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  formatDetection: { telephone: false, email: false, address: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d16" },
+  ],
 };
 
 /** Sets the saved theme before paint, so there is no flash. */
