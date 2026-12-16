@@ -160,8 +160,8 @@ export function Showcase({ site, projects }: Props) {
         <p className="contact">
           <a href={`mailto:${site.email}`}>{site.email}</a> · {site.location}
         </p>
-        <IconLinks className="home-icons" />
         <SkillGrid className="home-skills" />
+        <IconLinks className="home-icons" />
       </section>
 
       <div className="strip-wrap">

@@ -1286,7 +1286,7 @@ dt,
 }
 
 .home-icons {
-  margin-top: 18px;
+  margin-top: 22px;
   opacity: 0;
   animation: fade 0.8s 0.45s ease forwards;
 }
@@ -1407,7 +1407,7 @@ dt,
 }
 
 .home-skills {
-  margin-top: 22px;
+  margin-top: 20px;
   opacity: 0;
   animation: fade 0.8s 0.55s ease forwards;
 }
