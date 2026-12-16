@@ -7,7 +7,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ClothLayer } from "@/components/ClothLayer";
 import { slugOf } from "@/content/details";
 import { IconLinks } from "@/components/IconLinks";
-import { SkillGrid } from "@/components/SkillGrid";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import type { Project, links as Links, site as Site } from "@/content/site";
 
@@ -160,11 +159,6 @@ export function Showcase({ site, projects }: Props) {
           <a href={`mailto:${site.email}`}>{site.email}</a>
           <span>{site.location}</span>
         </p>
-
-        {/* Middle band: the stack grid. */}
-        <div className="home-stack">
-          <SkillGrid />
-        </div>
 
         {/* Links band, right under the stack. */}
         <div className="home-foot">

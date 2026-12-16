@@ -1339,142 +1339,11 @@ dt,
   }
 }
 
-/* Skill grid under the home icon links: small square cells on hairlines. */
-.skill-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 34px);
-  max-width: min(100%, 646px);
-  padding: 1px 0 0 1px;
-  list-style: none;
-}
-
-.skill-grid li {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin: -1px 0 0 -1px;
-  border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent);
-  color: color-mix(in srgb, var(--fg) 55%, transparent);
-  transition: color 0.2s ease, background-color 0.2s ease;
-  outline: none;
-}
-
-.skill-grid svg {
-  width: 15px;
-  height: 15px;
-}
-
-.skill-grid span {
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.skill-grid li:hover,
-.skill-grid li:focus-visible {
-  z-index: 1;
-  background: var(--fg);
-  color: var(--bg);
-}
-
-.skill-grid li::after {
-  content: attr(data-label);
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--fg);
-  color: var(--bg);
-  font-size: 11px;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translate(-50%, 4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: none;
-}
-
-.skill-grid li:hover::after,
-.skill-grid li:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-
-
-/* ---------- Home left column: three bands ---------- */
-
-/* Middle band: stack grid, given room to breathe between top and foot. */
-.home-stack {
-  margin-block: clamp(28px, 5vh, 56px) 24px;
-  opacity: 0;
-  animation: fade 0.8s 0.45s ease forwards;
-}
-
-.home-stack .label {
-  margin-bottom: 10px;
-}
-
-/* Contact band: right under the stack grid, same width. */
+/* Home link row under the intro. */
 .home-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
-  max-width: 646px;
+  margin-top: 22px;
   opacity: 0;
-  animation: fade 0.8s 0.55s ease forwards;
-}
-
-.home-foot .contact {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  margin-top: 0;
-  text-align: right;
-  opacity: 1;
-  animation: none;
-}
-
-.home-foot .contact span {
-  font-size: 12px;
-}
-
-@media (max-width: 760px) {
-  .home-foot .contact {
-    align-items: flex-start;
-    text-align: left;
-  }
-}
-
-/* One shared width for grid and foot, so their right edges line up:
-   18 cells of 33px (34px boxes overlapping by 1px) plus the closing line. */
-.left {
-  --rail: 100%;
-}
-
-@media (min-width: 1100px) {
-  .left {
-    --rail: calc(18 * 33px + 1px);
-  }
-
-  .left .skill-grid {
-    grid-template-columns: repeat(18, 33px);
-  }
-}
-
-.left .skill-grid,
-.home-foot {
-  width: var(--rail);
-  max-width: 100%;
-}
-
-.left .skill-grid li {
-  width: 34px;
+  animation: fade 0.8s 0.5s ease forwards;
 }
 
 /* Email and location: two short left-aligned lines under the soft skills. */
@@ -1483,4 +1352,145 @@ dt,
   flex-direction: column;
   gap: 2px;
   margin-top: 14px;
+}
+
+/* ---------- Skills & tools: logo cloud ---------- */
+
+.sk {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: var(--pad) clamp(16px, 3vw, 48px);
+  font-size: 14px;
+}
+
+.sk-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(16px, 3vh, 48px);
+  text-align: center;
+}
+
+.sk-title {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: clamp(26px, 2.4vw, 34px);
+  opacity: 0;
+  animation: fade 0.8s 0.1s ease forwards;
+}
+
+.sk-sub {
+  margin-top: 10px;
+  color: var(--muted);
+  opacity: 0;
+  animation: fade 0.8s 0.2s ease forwards;
+}
+
+.sk-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px clamp(12px, 1.4vw, 24px);
+  max-width: 1300px;
+  margin-top: clamp(32px, 5vh, 56px);
+  list-style: none;
+}
+
+.sk-cloud li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 84px;
+  cursor: default;
+  /* Enter staggered, then a soft blur wave rolls across every few seconds. */
+  opacity: 0;
+  filter: blur(6px);
+  animation:
+    sk-in 0.7s calc(0.25s + var(--i) * 18ms) cubic-bezier(0.2, 0.7, 0.2, 1) forwards,
+    sk-wave 7s calc(2.5s + var(--i) * 45ms) ease-in-out infinite;
+}
+
+.sk-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--tint);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sk-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.sk-mono {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 28px;
+  padding-inline: 4px;
+  border: 1.5px solid currentColor;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sk-name {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.sk-cloud li:hover .sk-icon {
+  transform: translateY(-3px) scale(1.12);
+}
+
+.sk-cloud li:hover .sk-name {
+  color: var(--fg);
+}
+
+/* Dark mode: the tint is too deep on the dark page, lift it. */
+:root[data-theme="dark"] .sk-icon {
+  color: color-mix(in srgb, var(--tint) 45%, #fff);
+}
+
+@keyframes sk-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes sk-wave {
+  0%,
+  86%,
+  100% {
+    filter: blur(0);
+    opacity: 1;
+  }
+  92% {
+    filter: blur(4px);
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-cloud li {
+    opacity: 1;
+    filter: none;
+    animation: none;
+  }
 }

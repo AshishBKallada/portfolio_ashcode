@@ -34,6 +34,13 @@ const icons = {
       <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
     </svg>
   ),
+  skills: (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <path d="m12 3 9 4.5-9 4.5-9-4.5z" />
+      <path d="m3 12 9 4.5 9-4.5" />
+      <path d="m3 16.5 9 4.5 9-4.5" />
+    </svg>
+  ),
   contact: (
     <svg viewBox="0 0 24 24" {...stroke}>
       <rect x="3" y="5" width="18" height="14" rx="2" />
@@ -44,7 +51,7 @@ const icons = {
 
 type Item = { label: string; href: string; icon: React.ReactNode; external?: boolean };
 
-/** Round icon links: LinkedIn, GitHub, Resume, Projects, Contact. */
+/** Icon links: LinkedIn, GitHub, Resume, Projects, Skills & tools, Contact. */
 export function IconLinks({ className = "" }: { className?: string }) {
   const linkedin = links.find((l) => l.label === "LinkedIn");
   const github = links.find((l) => l.label === "GitHub");
@@ -53,6 +60,7 @@ export function IconLinks({ className = "" }: { className?: string }) {
     ...(github ? [{ label: "GitHub", href: github.href, icon: icons.github, external: true }] : []),
     { label: "Resume", href: site.resumeUrl, icon: icons.resume, external: true },
     { label: "Projects", href: "/projects", icon: icons.projects },
+    { label: "Skills & tools", href: "/skills", icon: icons.skills },
     { label: "Contact", href: "/contact", icon: icons.contact },
   ];
 
