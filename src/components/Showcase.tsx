@@ -5,6 +5,7 @@ import { AcLogo } from "@/components/ui/AcLogo";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ClothLayer } from "@/components/ClothLayer";
+import { IntroRing } from "@/components/IntroRing";
 import { slugOf } from "@/content/details";
 import { IconLinks } from "@/components/IconLinks";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -29,7 +30,9 @@ const INTRO_DELAY_MS = 120;
 const INTRO_MS = 2600;
 /** Peak extra speed in px/s, reached halfway through the glide. */
 const INTRO_PEAK = 2600;
-/** The rush plays once per visit, not on every return to the home page. */
+/** Texts start this long after the intro circle begins to open. */
+const TEXT_AFTER_OPEN_MS = 450;
+/** The intro plays once per visit, not on every return to the home page. */
 let introPlayed = false;
 /** The list is rendered three times so the strip can loop without a seam. */
 const COPIES = 3;
@@ -40,6 +43,36 @@ export function Showcase({ site, projects }: Props) {
   const pausedUntil = useRef(0);
   const [active, setActive] = useState(0);
   const [focus, setFocus] = useState<number | null>(null);
+  /** ring: intro covers the page; ready: texts animate in. */
+  const [phase, setPhase] = useState<"ring" | "ready">("ring");
+  const [loaded, setLoaded] = useState(false);
+  /** Ring stays mounted through its opening circle; it removes itself after. */
+  const [ring, setRing] = useState(true);
+  /** Starts the strip rush; set by the frame loop below. */
+  const rush = useRef<() => void>(() => {});
+
+  // First visit: wait for the loader, then run the ring. Later visits and
+  // reduced motion skip straight to the page.
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (introPlayed || reduced) {
+      setRing(false);
+      setPhase("ready");
+      return;
+    }
+    const go = () => setLoaded(true);
+    if (window.__loaderDone) go();
+    else window.addEventListener("loader:done", go, { once: true });
+    return () => window.removeEventListener("loader:done", go);
+  }, []);
+
+  const onOpen = useCallback(() => {
+    introPlayed = true;
+    // The strip rushes as the circle opens; the texts follow once it has
+    // swept past the left column.
+    rush.current();
+    window.setTimeout(() => setPhase("ready"), TEXT_AFTER_OPEN_MS);
+  }, []);
   const images = useMemo(() => projects.map((p) => p.image), [projects]);
 
   const pause = () => {
@@ -61,17 +94,12 @@ export function Showcase({ site, projects }: Props) {
     /** Wheel distance still to travel, eased out a little each frame. */
     let pending = 0;
     let prevNow = performance.now();
-    // Start right as the loader fades, or at once if it has already gone.
+    // The rush starts as the intro ring opens onto the page.
     let introStart = Infinity;
     let introDone = reduced || introPlayed;
-    const startIntro = () => {
+    rush.current = () => {
       introStart = performance.now() + INTRO_DELAY_MS;
-      introPlayed = true;
     };
-    if (!introDone) {
-      if (window.__loaderDone) startIntro();
-      else window.addEventListener("loader:done", startIntro, { once: true });
-    }
 
     const tick = (now: number) => {
       const h = setHeight();
@@ -140,7 +168,6 @@ export function Showcase({ site, projects }: Props) {
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("loader:done", startIntro);
     };
   }, []);
 
@@ -166,9 +193,13 @@ export function Showcase({ site, projects }: Props) {
   const highlighted = focus ?? active;
 
   return (
-    <main className="grid h-dvh grid-cols-[1fr_minmax(260px,27vw)_minmax(200px,20vw)] overflow-hidden max-md:h-auto max-md:min-h-dvh max-md:grid-cols-1 max-md:content-start max-md:overflow-visible">
+    <main
+      data-ready={phase === "ready" || undefined}
+      className="group/intro grid h-dvh grid-cols-[1fr_minmax(260px,27vw)_minmax(200px,20vw)] overflow-hidden max-md:h-auto max-md:min-h-dvh max-md:grid-cols-1 max-md:content-start max-md:overflow-visible"
+    >
+      {ring && <IntroRing images={images} run={loaded} onOpen={onOpen} />}
       <section className="flex min-h-0 flex-col p-(--pad) max-md:order-1">
-        <p className="mb-[clamp(14px,1.4vw,24px)] flex items-center gap-2.5">
+        <p className="mb-[clamp(14px,1.4vw,24px)] flex items-center gap-2.5 opacity-0 group-data-ready/intro:animate-fade">
           <span className="relative size-8 flex-none overflow-hidden rounded-full shadow-[0_0_0_1px_color-mix(in_srgb,var(--fg)_12%,transparent)]">
             <Image
               src={site.avatar}
@@ -186,30 +217,30 @@ export function Showcase({ site, projects }: Props) {
           {site.title.map((line, n) => (
             <span
               key={line}
-              className="block animate-rise"
+              className="block opacity-0 group-data-ready/intro:animate-rise"
               style={{ animationDelay: `${n * 80}ms` }}
             >
               {line}
             </span>
           ))}
         </h1>
-        <p className="mt-[clamp(14px,1.6vw,26px)] max-w-[36ch] animate-fade [animation-delay:300ms] md:max-w-none">
+        <p className="mt-[clamp(14px,1.6vw,26px)] max-w-[36ch] opacity-0 group-data-ready/intro:animate-fade [animation-delay:300ms] md:max-w-none">
           {site.introLines.map((line) => (
             <span key={line} className="md:block">
               {line}{" "}
             </span>
           ))}
         </p>
-        <p className="mt-1.5 max-w-[44ch] animate-fade text-muted [animation-delay:350ms]">
+        <p className="mt-1.5 max-w-[44ch] opacity-0 group-data-ready/intro:animate-fade text-muted [animation-delay:350ms]">
           {site.skills.join(" · ")}
         </p>
-        <p className="mt-3.5 flex animate-fade flex-col gap-0.5 text-muted [animation-delay:400ms]">
+        <p className="mt-3.5 flex opacity-0 group-data-ready/intro:animate-fade flex-col gap-0.5 text-muted [animation-delay:400ms]">
           <a href={`mailto:${site.email}`}>{site.email}</a>
           <span>{site.location}</span>
         </p>
 
         {/* Links band, right under the stack. */}
-        <div className="mt-[22px] animate-fade [animation-delay:500ms]">
+        <div className="mt-[22px] opacity-0 group-data-ready/intro:animate-fade [animation-delay:500ms]">
           <IconLinks />
         </div>
       </section>
@@ -272,7 +303,7 @@ export function Showcase({ site, projects }: Props) {
       </div>
 
       <section className="flex min-h-0 flex-col items-end p-(--pad) text-right max-md:order-0 max-md:flex-row max-md:flex-wrap max-md:items-center max-md:justify-between max-md:pb-0">
-        <div className="my-auto max-md:hidden">
+        <div className="my-auto opacity-0 group-data-ready/intro:animate-fade [animation-delay:250ms] max-md:hidden">
           <p className="mb-0.5 text-muted">Index</p>
           <ol className="list-none">
             {projects.map((p, i) => (
@@ -301,7 +332,7 @@ export function Showcase({ site, projects }: Props) {
           </Link>
         </div>
 
-        <p className="mt-auto max-md:hidden">© {site.year}</p>
+        <p className="mt-auto opacity-0 group-data-ready/intro:animate-fade [animation-delay:600ms] max-md:hidden">© {site.year}</p>
       </section>
     </main>
   );
