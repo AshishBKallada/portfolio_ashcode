@@ -1541,3 +1541,122 @@ dt,
     border-left: 0;
   }
 }
+
+/* ---------- X-ray lens over the hero ---------- */
+
+.hero {
+  position: relative;
+}
+
+/* The same hero, drawn as a wireframe; only the lens circle shows it. */
+.xray {
+  position: absolute;
+  inset: -12px;
+  padding: 12px;
+  overflow: hidden;
+  clip-path: circle(0 at 0 0);
+  pointer-events: none;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--tint) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tint) 9%, transparent) 1px, transparent 1px);
+  background-size: 8px 8px;
+  background-position: 12px 12px;
+  --ink: var(--tint);
+}
+
+:root[data-theme="dark"] .xray {
+  --ink: color-mix(in srgb, var(--tint) 45%, #fff);
+}
+
+/* Faint source code behind the wireframe. */
+.xray-code {
+  position: absolute;
+  inset: 12px 12px auto auto;
+  width: min(520px, 70%);
+  margin: 0;
+  font: 500 11px/1.6 ui-monospace, "SF Mono", Menlo, monospace;
+  white-space: pre;
+  text-align: left;
+}
+
+.xray .xray-code {
+  color: var(--ink) !important;
+  -webkit-text-stroke: 0;
+  opacity: 0.22 !important;
+}
+
+/* Wireframe type: outlines only, every element boxed. */
+.xray * {
+  color: transparent !important;
+  -webkit-text-stroke: 0.8px var(--ink);
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.xray .name,
+.xray .headline,
+.xray .headline span,
+.xray .intro,
+.xray .skills,
+.xray .contact {
+  position: relative;
+  outline: 1px dashed color-mix(in srgb, var(--ink) 60%, transparent);
+  outline-offset: 2px;
+}
+
+.xray .headline span {
+  outline-style: dotted;
+}
+
+.xray .avatar,
+.xray img,
+.xray svg {
+  opacity: 0.25 !important;
+  filter: grayscale(1);
+}
+
+/* Spec labels: tag, class and type size, pinned to each box. */
+.xray [data-x]::before {
+  content: attr(data-x);
+  position: absolute;
+  top: -15px;
+  left: 0;
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--bg) !important;
+  -webkit-text-stroke: 0;
+  font: 600 9px/13px ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Lens rim: a thin ring with a tiny tag, outside the clip. */
+.xray-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 240px;
+  border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: center;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint) 6%, transparent);
+}
+
+.xray-ring span {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  padding: 0 6px;
+  transform: translateX(-50%);
+  background: var(--bg);
+  color: var(--tint);
+  font: 600 9px/16px ui-monospace, "SF Mono", Menlo, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}

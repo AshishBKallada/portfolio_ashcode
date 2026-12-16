@@ -8,6 +8,7 @@ import { ClothLayer } from "@/components/ClothLayer";
 import { slugOf } from "@/content/details";
 import { IconLinks } from "@/components/IconLinks";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { XrayHero } from "@/components/XrayHero";
 import type { Project, links as Links, site as Site } from "@/content/site";
 
 type Props = {
@@ -21,13 +22,14 @@ const DRIFT = 0.4;
 /** How long the drift waits after the user scrolls or picks a project. */
 const IDLE_MS = 1600;
 /**
- * Intro glide on first load: the strip speeds up, runs through a few
- * projects, then settles into the drift. Any wheel or touch ends it.
+ * Intro rush on first load: the strip whips through several projects fast
+ * enough to bend the cloth, then settles into the drift. Any wheel or touch
+ * ends it.
  */
-const INTRO_DELAY_MS = 700;
-const INTRO_MS = 4200;
+const INTRO_DELAY_MS = 600;
+const INTRO_MS = 2600;
 /** Peak extra speed in px/s, reached halfway through the glide. */
-const INTRO_PEAK = 380;
+const INTRO_PEAK = 2600;
 /** The list is rendered three times so the strip can loop without a seam. */
 const COPIES = 3;
 
@@ -152,28 +154,32 @@ export function Showcase({ site, projects }: Props) {
   return (
     <main className="screen">
       <section className="left">
-        <p className="name">
-          <span className="avatar">
-            <Image src={site.avatar} alt="" fill sizes="64px" priority />
-          </span>
-          <AcLogo className="brand-logo" title={site.name} />
-          <ThemeToggle className="name-theme" />
-        </p>
-        <h1 className="headline">
-          {site.title.map((line) => (
-            <span key={line}>{line}</span>
-          ))}
-        </h1>
-        <p className="intro">
-          {site.introLines.map((line) => (
-            <span key={line}>{line} </span>
-          ))}
-        </p>
-        <p className="skills">{site.skills.join(" · ")}</p>
-        <p className="contact">
-          <a href={`mailto:${site.email}`}>{site.email}</a>
-          <span>{site.location}</span>
-        </p>
+        <XrayHero>
+          <p className="name" data-x="header · avatar + logo + theme">
+            <span className="avatar">
+              <Image src={site.avatar} alt="" fill sizes="64px" priority />
+            </span>
+            <AcLogo className="brand-logo" title={site.name} />
+            <ThemeToggle className="name-theme" />
+          </p>
+          <h1 className="headline" data-x="h1.headline · Archivo 900 · lh 0.86">
+            {site.title.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </h1>
+          <p className="intro" data-x="p.intro · Inter 14 / 1.5">
+            {site.introLines.map((line) => (
+              <span key={line}>{line} </span>
+            ))}
+          </p>
+          <p className="skills" data-x="p.skills · 12px muted">
+            {site.skills.join(" · ")}
+          </p>
+          <p className="contact" data-x="p.contact · flex column">
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <span>{site.location}</span>
+          </p>
+        </XrayHero>
 
         {/* Links band, right under the stack. */}
         <div className="home-foot">
@@ -254,7 +260,6 @@ export function Showcase({ site, projects }: Props) {
         </div>
 
         <p className="copy">© {site.year}</p>
-
       </section>
     </main>
   );
