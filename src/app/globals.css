@@ -1476,3 +1476,11 @@ dt,
 .left .skill-grid li {
   width: 34px;
 }
+
+/* Email and location: two short left-aligned lines under the soft skills. */
+.left .contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 14px;
+}
