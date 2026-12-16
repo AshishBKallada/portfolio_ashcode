@@ -1243,8 +1243,8 @@ dt,
 /* Icon links under the home intro. */
 .icon-links {
   display: flex;
-  align-items: center;
-  gap: 18px;
+  align-items: flex-start;
+  gap: 22px;
 }
 
 .icon-links a {
@@ -1267,28 +1267,15 @@ dt,
   transform: translateY(-2px);
 }
 
-/* Name label above the icon on hover. */
-.icon-links a::after {
-  content: attr(data-label);
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--fg);
-  color: var(--bg);
-  font-size: 11px;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translate(-50%, 4px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: none;
+/* Label always shown under its icon. */
+.icon-links a {
+  grid-template-rows: auto auto;
+  gap: 6px;
 }
 
-.icon-links a:hover::after,
-.icon-links a:focus-visible::after {
-  opacity: 1;
-  transform: translate(-50%, 0);
+.icon-links a span {
+  font-size: 11px;
+  line-height: 1;
 }
 
 .home-icons {

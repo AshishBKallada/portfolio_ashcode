@@ -60,12 +60,14 @@ export function IconLinks({ className = "" }: { className?: string }) {
     <nav aria-label="Links" className={`icon-links ${className}`}>
       {items.map((it) =>
         it.external ? (
-          <a key={it.label} href={it.href} target="_blank" rel="noreferrer" aria-label={it.label} data-label={it.label}>
+          <a key={it.label} href={it.href} target="_blank" rel="noreferrer">
             {it.icon}
+            <span>{it.label}</span>
           </a>
         ) : (
-          <Link key={it.label} href={it.href} aria-label={it.label} data-label={it.label}>
+          <Link key={it.label} href={it.href}>
             {it.icon}
+            <span>{it.label}</span>
           </Link>
         ),
       )}
