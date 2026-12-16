@@ -29,7 +29,7 @@ const display = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${site.fullName} — Full stack developer in Kochi`,
+    default: `${site.fullName} — Full stack developer`,
     template: `%s — ${site.fullName}`,
   },
   description: site.description,
