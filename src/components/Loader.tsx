@@ -35,14 +35,31 @@ export function Loader() {
       setProgress((p) => Math.max(p, Math.min(0.95, count())));
     }, 120);
 
-    if (document.readyState === "complete") finish();
-    else window.addEventListener("load", finish, { once: true });
+    // On the home page the cloth layer loads after the window does (three.js
+    // is split out), so the loader also waits for it; MAX_MS still caps both.
+    let loaded = document.readyState === "complete";
+    let cloth = window.location.pathname !== "/" || !!window.__clothReady;
+    const tryFinish = () => {
+      if (loaded && cloth) finish();
+    };
+    const onLoad = () => {
+      loaded = true;
+      tryFinish();
+    };
+    const onCloth = () => {
+      cloth = true;
+      tryFinish();
+    };
+    window.addEventListener("load", onLoad, { once: true });
+    window.addEventListener("cloth:ready", onCloth, { once: true });
+    tryFinish();
     const cap = setTimeout(finish, MAX_MS);
 
     return () => {
       clearInterval(timer);
       clearTimeout(cap);
-      window.removeEventListener("load", finish);
+      window.removeEventListener("load", onLoad);
+      window.removeEventListener("cloth:ready", onCloth);
     };
   }, []);
 
