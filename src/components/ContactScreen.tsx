@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AcLogo } from "@/components/ui/AcLogo";
 import { useEffect, useState } from "react";
+import { AsciiPortrait } from "@/components/AsciiPortrait";
 import { ScrollNav } from "@/components/ScrollNav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { links, site } from "@/content/site";
@@ -40,7 +41,11 @@ export function ContactScreen() {
   };
 
   const rows = [
-    ...links.map((l) => ({ label: l.label, value: l.href.replace(/^https?:\/\/(www\.)?/, ""), href: l.href })),
+    ...links.map((l) => ({
+      label: l.label,
+      value: l.href.replace(/^https?:\/\/(www\.)?/, ""),
+      href: l.href,
+    })),
     { label: "Resume", value: "Download PDF", href: site.resumeUrl },
   ];
 
@@ -49,48 +54,60 @@ export function ContactScreen() {
       <ScrollNav>
         <span className="pg-brand">
           <Link href="/" className="pg-back">
-            <span aria-hidden="true">←</span> <AcLogo className="brand-logo" title={site.name} />
+            <span aria-hidden="true">←</span>{" "}
+            <AcLogo className="brand-logo" title={site.name} />
           </Link>
           <ThemeToggle />
         </span>
       </ScrollNav>
 
-      <div className="ct-body">
-        <p className="ct-kicker">Contact</p>
-        <h1 className="ct-title">
-          Let&rsquo;s build
-          <br />
-          something.
-        </h1>
+      <div className="ct-grid">
+        <div className="ct-body">
+          <p className="ct-kicker">Contact</p>
+          <h1 className="ct-title">
+            Let&rsquo;s build
+            <br />
+            something.
+          </h1>
 
-        <div className="ct-mail">
-          <a href={`mailto:${site.email}`} className="ct-email">
-            {site.email}
-          </a>
-          <button type="button" className="ct-copy" onClick={copy} aria-live="polite">
-            {copied ? "Copied" : "Copy"}
-          </button>
-        </div>
-
-        <dl className="ct-list">
-          <div>
-            <dt>Based in</dt>
-            <dd>
-              {site.location}
-              {time && <span className="ct-time"> · {time} local time</span>}
-            </dd>
+          <div className="ct-mail">
+            <a href={`mailto:${site.email}`} className="ct-email">
+              {site.email}
+            </a>
+            <button
+              type="button"
+              className="ct-copy"
+              onClick={copy}
+              aria-live="polite"
+            >
+              {copied ? "Copied" : "Copy"}
+            </button>
           </div>
-          {rows.map((r) => (
-            <div key={r.label}>
-              <dt>{r.label}</dt>
+
+          <dl className="ct-list">
+            <div>
+              <dt>Based in</dt>
               <dd>
-                <a href={r.href} target="_blank" rel="noreferrer">
-                  {r.value} <span aria-hidden="true">↗</span>
-                </a>
+                {site.location}
+                {time && <span className="ct-time"> · {time} local time</span>}
               </dd>
             </div>
-          ))}
-        </dl>
+            {rows.map((r) => (
+              <div key={r.label}>
+                <dt>{r.label}</dt>
+                <dd>
+                  <a href={r.href} target="_blank" rel="noreferrer">
+                    {r.value} <span aria-hidden="true">↗</span>
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <figure className="ct-art">
+          <AsciiPortrait src={site.avatar} className="ct-canvas" />
+        </figure>
       </div>
     </main>
   );
