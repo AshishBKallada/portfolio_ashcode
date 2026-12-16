@@ -133,7 +133,7 @@ a:hover {
   max-width: 36ch;
 }
 
-/* Wide screens: one sentence group per line, two lines in all. */
+/* Wide screens: one sentence group per line. */
 @media (min-width: 761px) {
   .intro {
     max-width: none;

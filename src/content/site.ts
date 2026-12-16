@@ -5,10 +5,11 @@ export const site = {
   fullName: "Ashish B Kallada",
   avatar: "/images/portrait.jpg",
   title: ["Full stack", "Developer"],
-  /** The intro as two lines; the home page shows one per line. */
+  /** The intro in lines; the home page shows one per line. */
   introLines: [
     "Hello, my name is Ashish B Kallada. I am a self-taught full stack developer specialised in frontend,",
-    "based in Kochi, India. I have worked on 20+ projects, from AI products to government platforms.",
+    "with hands-on experience in AI development, working with AI models, RAG and LLMs.",
+    "Based in Kochi, India. I have worked on 20+ projects, from AI products to government platforms.",
   ],
   get intro() {
     return this.introLines.join(" ");
@@ -19,7 +20,7 @@ export const site = {
   resumeUrl: "/resume.pdf",
   year: 2026,
   description:
-    "Ashish B Kallada — self-taught full stack developer specialised in frontend, based in Kochi, India.",
+    "Ashish B Kallada — self-taught full stack developer specialised in frontend, with hands-on experience in AI models, RAG and LLMs. Based in Kochi, India.",
 } as const;
 
 export const links = [
