@@ -5,7 +5,7 @@ import { JsonLd, person } from "@/lib/jsonld";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
-  openGraph: { url: "/", title: `${site.fullName} — Full stack developer in Kochi`, description: site.description },
+  openGraph: { url: "/", title: `${site.fullName} — Full stack developer`, description: site.description },
 };
 
 export default function Home() {
