@@ -163,7 +163,7 @@ export function Showcase({ site, projects }: Props) {
           <SkillGrid />
         </div>
 
-        {/* Bottom band: shares its baseline with the "© year" on the right. */}
+        {/* Contact band: links and email, right under the stack. */}
         <div className="home-foot">
           <IconLinks />
           <p className="contact">

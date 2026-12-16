@@ -108,7 +108,7 @@ a:hover {
   font-family: var(--font-display), sans-serif;
   font-weight: 900;
   font-stretch: 112%;
-  font-size: clamp(44px, 6.2vw, 120px);
+  font-size: clamp(36px, 4.4vw, 84px);
   line-height: 0.86;
   letter-spacing: -0.035em;
   text-transform: uppercase;
@@ -1408,7 +1408,7 @@ dt,
 
 /* Middle band: stack grid, given room to breathe between top and foot. */
 .home-stack {
-  margin-block: clamp(28px, 5vh, 56px) clamp(24px, 4vh, 40px);
+  margin-block: clamp(28px, 5vh, 56px) 24px;
   opacity: 0;
   animation: fade 0.8s 0.45s ease forwards;
 }
@@ -1417,7 +1417,7 @@ dt,
   margin-bottom: 10px;
 }
 
-/* Bottom band: pinned to the foot, same baseline as "© year" on the right. */
+/* Contact band: right under the stack grid, same width. */
 .home-foot {
   display: flex;
   flex-wrap: wrap;
@@ -1425,7 +1425,6 @@ dt,
   justify-content: space-between;
   gap: 16px 32px;
   max-width: 646px;
-  margin-top: auto;
   opacity: 0;
   animation: fade 0.8s 0.55s ease forwards;
 }
