@@ -20,40 +20,51 @@ const m = (name: string, mono: string): Skill => ({ name, mono });
  * ship on (tools: services, platforms and apps).
  */
 export const skills: Skill[] = [
-  // Languages
-  s("JavaScript", siJavascript), s("TypeScript", siTypescript), s("HTML", siHtml5),
-  s("CSS", siCss), s("Java", siOpenjdk), s("PHP", siPhp), s("JSON", siJson),
-  // Frontend
+  // Web basics
+  s("HTML", siHtml5), s("CSS", siCss), s("JavaScript", siJavascript), s("TypeScript", siTypescript), s("JSON", siJson),
+  // React family
   s("React", siReact), s("Next.js", siNextdotjs), s("React Native", siReact), s("Expo", siExpo),
+  // Styling and UI kits
   s("Tailwind CSS", siTailwindcss), s("Bootstrap", siBootstrap), s("MUI", siMui), s("Radix UI", siRadixui),
-  m("Tamagui", "Tg"), s("Redux", siRedux), s("TanStack Query", siReactquery), s("React Hook Form", siReacthookform),
-  s("Zod", siZod), s("Framer Motion", siFramer), s("GSAP", siGreensock), s("jQuery", siJquery), m("Ajax", "Ajx"),
-  s("Chart.js", siChartdotjs), m("Recharts", "Rc"), s("i18next", siI18next),
-  // Backend
-  s("Node.js", siNodedotjs), s("Express.js", siExpress), m("REST API", "API"), m("gRPC", "gR"),
-  s("JWT", siJsonwebtokens), s("EJS", siEjs), m("WebSockets", "WS"), s("Socket.IO", siSocketdotio),
-  s("Passport.js", siPassport),
-  // Database
+  m("Tamagui", "Tg"),
+  // State, data and forms
+  s("Redux", siRedux), s("TanStack Query", siReactquery), s("React Hook Form", siReacthookform), s("Zod", siZod),
+  // Motion, charts, language
+  s("Framer Motion", siFramer), s("GSAP", siGreensock), s("Chart.js", siChartdotjs), m("Recharts", "Rc"),
+  s("i18next", siI18next),
+  // Classic web
+  s("jQuery", siJquery), m("Ajax", "Ajx"),
+  // Node backend
+  s("Node.js", siNodedotjs), s("Express.js", siExpress), s("EJS", siEjs), s("Passport.js", siPassport),
+  s("JWT", siJsonwebtokens),
+  // APIs and realtime
+  m("REST API", "API"), m("gRPC", "gR"), m("WebSockets", "WS"), s("Socket.IO", siSocketdotio),
+  // Databases
   s("MongoDB", siMongodb), s("PostgreSQL", siPostgresql), s("MySQL", siMysql),
   // AI
   m("RAG", "RAG"), m("Vector store", "Vec"),
-  // Architecture and fundamentals
+  // Architecture
   m("MVC architecture", "MVC"), m("Clean architecture", "CA"), m("Microservices", "µS"),
-  m("Data Structures and Algorithms", "DSA"), m("OOPS", "OOP"),
+  // Other languages and fundamentals
+  s("Java", siOpenjdk), s("PHP", siPhp), m("Data Structures and Algorithms", "DSA"), m("OOPS", "OOP"),
 ];
 
 export const tools: Skill[] = [
   // AI services
-  m("OpenAI", "AI"), s("LiveKit Agents", siLivekit), m("Langfuse", "Lf"), m("Cartesia", "Ca"), m("Silero", "Si"),
-  // Services and integrations
-  s("Kafka", siApachekafka), s("Firebase", siFirebase), s("Cloudinary", siCloudinary), s("Razorpay", siRazorpay),
-  m("Nodemailer", "NM"), m("Zegocloud", "Zc"), m("OneSignal", "OS"), m("CodePush", "CP"), s("Sentry", siSentry),
-  // Deployment
-  s("Vercel", siVercel), m("AWS", "AWS"), m("AWS EC2", "EC2"), m("Amazon Route 53", "53"), s("NGINX", siNginx),
-  s("Render", siRender), s("Hostinger", siHostinger), s("Docker", siDocker), s("Kubernetes", siKubernetes),
-  m("CI/CD", "CI"), s("App Store", siAppstore), s("Play Store", siGoogleplay),
-  // Testing
-  s("Mocha", siMocha), s("ESLint", siEslint),
+  m("OpenAI", "AI"), s("LiveKit Agents", siLivekit), m("Cartesia", "Ca"), m("Silero", "Si"), m("Langfuse", "Lf"),
+  // Hosting and cloud
+  s("Vercel", siVercel), s("Render", siRender), s("Hostinger", siHostinger), m("AWS", "AWS"), m("AWS EC2", "EC2"),
+  m("Amazon Route 53", "53"), s("NGINX", siNginx),
+  // Containers and delivery
+  s("Docker", siDocker), s("Kubernetes", siKubernetes), m("CI/CD", "CI"),
+  // Backend services
+  s("Firebase", siFirebase), s("Cloudinary", siCloudinary), s("Kafka", siApachekafka),
+  // Payments, mail, calls, push
+  s("Razorpay", siRazorpay), m("Nodemailer", "NM"), m("Zegocloud", "Zc"), m("OneSignal", "OS"),
+  // Mobile release
+  m("CodePush", "CP"), s("App Store", siAppstore), s("Play Store", siGoogleplay),
+  // Quality
+  s("Sentry", siSentry), s("Mocha", siMocha), s("ESLint", siEslint),
   // Everyday tools
-  s("Git", siGit), s("GitHub", siGithub), s("Figma", siFigma), s("Postman", siPostman), m("Moon Modeler", "MM"),
+  s("Git", siGit), s("GitHub", siGithub), s("Postman", siPostman), s("Figma", siFigma), m("Moon Modeler", "MM"),
 ];
