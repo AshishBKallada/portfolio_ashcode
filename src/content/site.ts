@@ -7,8 +7,8 @@ export const site = {
   title: ["Full stack", "Developer"],
   /** The intro as two lines; the home page shows one per line. */
   introLines: [
-    "Hello, my name is Ashish B Kallada. I am a self-taught full stack developer based in Kochi, India.",
-    "I have worked on 20+ projects, from AI products to government platforms.",
+    "Hello, my name is Ashish B Kallada. I am a self-taught full stack developer specialised in frontend,",
+    "based in Kochi, India. I have worked on 20+ projects, from AI products to government platforms.",
   ],
   get intro() {
     return this.introLines.join(" ");
@@ -19,7 +19,7 @@ export const site = {
   resumeUrl: "/resume.pdf",
   year: 2026,
   description:
-    "Ashish B Kallada — product designer and engineer building interfaces and systems people use every day.",
+    "Ashish B Kallada — self-taught full stack developer specialised in frontend, based in Kochi, India.",
 } as const;
 
 export const links = [
