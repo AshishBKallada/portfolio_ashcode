@@ -1,29 +1,18 @@
 import type { MetadataRoute } from "next";
-import { projects } from "@/data/projects";
-import { site } from "@/data/site";
+import { slugOf } from "@/content/details";
+import { projects, siteUrl } from "@/content/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  const base = site.url;
-
-  return [
-    {
-      url: base,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 1,
-    },
-    {
-      url: `${base}/resume`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    ...projects.map((project) => ({
-      url: `${base}/projects/${project.slug}`,
-      lastModified: now,
-      changeFrequency: "yearly" as const,
-      priority: 0.8,
-    })),
-  ];
+  const pages = ["", "/projects", "/skills", "/contact"].map((path) => ({
+    url: `${siteUrl}${path}`,
+    changeFrequency: "monthly" as const,
+    priority: path === "" ? 1 : 0.8,
+  }));
+  const work = projects.map((p) => ({
+    url: `${siteUrl}/projects/${slugOf(p.title)}`,
+    changeFrequency: "yearly" as const,
+    priority: 0.6,
+    images: [`${siteUrl}${p.image}`],
+  }));
+  return [...pages, ...work];
 }

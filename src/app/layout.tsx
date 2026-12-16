@@ -1,154 +1,73 @@
 import type { Metadata, Viewport } from "next";
-import Script from "next/script";
-import { pageModeScript } from "@/theme/mode";
-import { Anton, Geist_Mono, Pinyon_Script } from "next/font/google";
-import localFont from "next/font/local";
-import { SiteLoader } from "@/components/layout/SiteLoader";
-import { HeroIntroProvider } from "@/components/motion/HeroIntroProvider";
-import { MotionProvider } from "@/components/motion/MotionProvider";
-import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { NavChromeProvider } from "@/components/signal/nav-chrome";
-import { site } from "@/data/site";
+import { ViewTransition } from "react";
+import { Archivo, Inter_Tight } from "next/font/google";
+import { site, siteUrl } from "@/content/site";
+import { Loader } from "@/components/Loader";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
-const generalSans = localFont({
-  src: [
-    { path: "./fonts/GeneralSans-Variable.woff2", style: "normal" },
-    { path: "./fonts/GeneralSans-VariableItalic.woff2", style: "italic" },
-  ],
-  variable: "--font-general-sans",
-  display: "swap",
-  weight: "200 700",
-});
-
-const editorial = localFont({
-  src: [
-    { path: "./fonts/PPEditorialNew-Ultralight.woff2", weight: "200", style: "normal" },
-    { path: "./fonts/PPEditorialNew-UltralightItalic.woff2", weight: "200", style: "italic" },
-  ],
-  variable: "--font-editorial",
-  display: "swap",
-});
-
-// Editions faces: Neue Montreal Bold (headlines, nav), HW Cigars (narrative), Imperial Script.
-const neueMontreal = localFont({
-  src: "./fonts/editions/NeueMontreal-Bold.woff2",
-  weight: "700",
-  variable: "--font-neue-montreal",
-  display: "swap",
-});
-
-const cigars = localFont({
-  src: "./fonts/editions/HWCigars-Regular.woff2",
-  weight: "400",
-  variable: "--font-cigars",
-  display: "swap",
-});
-
-const imperial = localFont({
-  src: "./fonts/editions/ImperialScript-Regular.woff2",
-  weight: "400",
-  variable: "--font-imperial",
-  display: "swap",
-});
-
-const anton = Anton({
+const sans = Inter_Tight({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-anton",
+  weight: ["400", "500"],
+  variable: "--font-sans",
   display: "swap",
 });
 
-const pinyon = Pinyon_Script({
+/** Variable width axis gives the wide, heavy headline. */
+const display = Archivo({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-pinyon",
+  axes: ["wdth"],
+  variable: "--font-display",
   display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
-
+/**
+ * Site-wide defaults. Each page sets its own title, description and canonical
+ * URL; the title template adds the name, and app/opengraph-image.tsx gives
+ * every page a link preview unless it brings its own image.
+ */
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: site.name,
-    template: `%s — ${site.name}`,
+    default: `${site.fullName} — Full stack developer in Kochi`,
+    template: `%s — ${site.fullName}`,
   },
-  description: site.tagline,
-  openGraph: {
-    type: "website",
-    siteName: site.name,
-    title: site.name,
-    description: site.tagline,
-    url: site.url,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: site.name,
-    description: site.tagline,
-  },
+  description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.fullName, url: siteUrl }],
+  creator: site.fullName,
+  openGraph: { type: "website", siteName: `${site.fullName} (${site.name})`, locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  formatDetection: { telephone: false, email: false, address: false },
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  colorScheme: "light",
-  themeColor: "#ec4726",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfcfc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d16" },
+  ],
 };
 
-const personJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.name,
-  jobTitle: site.role,
-  description: site.tagline,
-  email: `mailto:${site.email}`,
-  url: site.url,
-  sameAs: site.socials.map((social) => social.href),
-} as const;
+/** Sets the saved theme before paint, so there is no flash. */
+const themeScript = `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${generalSans.variable} ${editorial.variable} ${anton.variable} ${pinyon.variable} ${geistMono.variable} ${neueMontreal.variable} ${cigars.variable} ${imperial.variable} h-full antialiased`}
-      // The page-mode script may set data-theme before React hydrates.
-      suppressHydrationWarning
-    >
-      <body className="min-h-full flex flex-col font-sans">
-        <Script id="page-mode-init" strategy="beforeInteractive">
-          {pageModeScript}
-        </Script>
-        <Script
-          id="person-jsonld"
-          type="application/ld+json"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
-          }}
-        />
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-bone"
+    <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>
+        <Loader />
+        <SmoothScroll />
+        {/* Page change: the old page is pushed up and out, the new one rises in under it.
+            Between projects (arrows, swipe, keys) the push runs sideways instead. */}
+        <ViewTransition
+          default={{ "project-next": "push-left", "project-prev": "push-right", default: "page-push" }}
         >
-          Skip to content
-        </a>
-        <HeroIntroProvider>
-          <SiteLoader />
-          <MotionProvider>
-            <SmoothScroll>
-              <NavChromeProvider>
-                <main id="main" className="relative flex-1">
-                  {children}
-                </main>
-              </NavChromeProvider>
-            </SmoothScroll>
-          </MotionProvider>
-        </HeroIntroProvider>
+          {children}
+        </ViewTransition>
       </body>
     </html>
   );

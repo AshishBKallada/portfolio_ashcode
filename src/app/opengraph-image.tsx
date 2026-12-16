@@ -1,10 +1,8 @@
 import { ImageResponse } from "next/og";
-import { site } from "@/data/site";
-import { theme } from "@/theme";
+import { site } from "@/content/site";
 
-// Social card for every page that doesn't set its own: the wordmark and
-// tagline in cream on the brand oxblood. Rendered once at build time.
-export const alt = `${site.name} — ${site.tagline}`;
+/** The link preview for social apps and chat: name, title and place on the site's white ground. */
+export const alt = `${site.fullName}, ${site.title.join(" ").toLowerCase()} in ${site.location}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -19,22 +17,20 @@ export default function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: theme.page.bg,
-          color: theme.page.fg,
+          background: "#fcfcfc",
+          color: "#0b0f24",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 6, textTransform: "uppercase", opacity: 0.75 }}>
-          {site.role}
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, color: "#6a6d79" }}>
+          <span>{site.name}</span>
+          <span>{site.location}</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 160, fontWeight: 700, letterSpacing: -6, lineHeight: 1 }}>
-            {site.name}
-          </div>
-          <div style={{ marginTop: 28, fontSize: 40, maxWidth: 900, lineHeight: 1.25 }}>
-            {site.tagline}
+          <div style={{ fontSize: 112, fontWeight: 800, letterSpacing: -4, lineHeight: 1 }}>{site.fullName}</div>
+          <div style={{ marginTop: 28, fontSize: 40, color: "#16206b" }}>
+            Self-taught full stack developer · Frontend · AI
           </div>
         </div>
-        <div style={{ height: 6, width: 160, background: "#e63a26" }} />
       </div>
     ),
     size,
